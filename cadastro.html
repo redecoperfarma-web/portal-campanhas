@@ -85,7 +85,7 @@
     const { error } = await sb.auth.signUp({
       email: d.email, password: senha.value,
       options: { data: { nome: d.nome, cpf: d.cpf, cnpj_loja: d.cnpj_loja, whatsapp: d.whatsapp },
-                 emailRedirectTo: new URL('entrar.html', location.href).href }
+                 }
     });
     enviar.disabled = false; enviar.firstChild.textContent = 'Cadastrar ';
     if (error) {
@@ -93,7 +93,7 @@
       return mostrar(msg, 'erro', dup ? 'Este e-mail ou CPF já está cadastrado.' : 'Não foi possível cadastrar: ' + error.message);
     }
     form.reset(); forca.style.width = '0';
-    mostrar(msg, 'ok', 'Cadastro enviado! Confirme seu e-mail (veja também o spam) e depois entre. Seu cadastro será analisado pela equipe.');
+    mostrar(msg, 'ok', 'Cadastro enviado! Agora é só aguardar a aprovação da equipe. Você já pode entrar para acompanhar.');
     scrollTo({ top: 0, behavior: 'smooth' });
   });
 </script>
