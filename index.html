@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal Campanhas Coper</title>
+  <meta name="description" content="Acompanhe todas as campanhas de vendas da Rede Coperfarma em um só lugar.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a href="#inicio"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper"></a>
+  <nav class="nav-links">
+    <a href="#campanhas">Campanhas</a>
+    <a href="#como">Como funciona</a>
+    <a href="#parceiros">Parceiros</a>
+    <a href="#docs">Documentos</a>
+  </nav>
+  <div class="nav-acoes">
+    <a class="btn btn-vidro btn-sm" href="entrar.html">Entrar</a>
+    <a class="btn btn-amarelo btn-sm" href="cadastro.html">Cadastre-se</a>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<main id="inicio">
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="blob b1" data-p="30"></div><div class="blob b2" data-p="-40"></div>
+    <div class="sol" data-p="20"></div>
+    <div class="container">
+      <div>
+        <span class="eyebrow">Rede Coperfarma · Campanhas de vendas</span>
+        <h1>Mais que vender,<br>é ganhar <span class="serif">prêmios</span> de verdade.</h1>
+        <p class="lead">Todas as campanhas da Rede em um só lugar. Acompanhe, participe e não perca nenhuma ação de premiação para sua loja e sua equipe.</p>
+        <div class="acoes">
+          <a class="btn btn-aqua" href="#campanhas">Explorar campanhas <span class="seta">→</span></a>
+          <a class="btn btn-vidro" href="cadastro.html">Sou balconista</a>
+        </div>
+        <div class="prova"><div class="avatares"><span>💊</span><span>🏆</span><span>🎁</span></div><span>Lojas, equipes e parceiros da indústria<br>no mesmo portal.</span></div>
+      </div>
+      <a class="destaque" id="destaque" href="#campanhas" data-tilt>
+        <div class="img" id="dest-img"><span class="tag" id="dest-tag">Em destaque</span></div>
+        <span class="go">→</span>
+        <h3 id="dest-nome">Campanha</h3><small id="dest-per"></small>
+      </a>
+      <span class="rabisco r1">próxima campanha</span>
+      <span class="rabisco r2">juntos, mais longe</span>
+    </div>
+    <div class="ondas">
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none"><path fill="#cfe6f5" opacity=".6" d="M0 70 C240 10 480 130 720 70 S1200 20 1440 80 V150 H0Z"/></svg>
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0"><path fill="#f3f8fc" d="M0 100 C260 40 520 140 780 90 S1220 50 1440 110 V150 H0Z"/></svg>
+    </div>
+  </section>
+
+  <!-- MISSÃO -->
+  <section class="missao">
+    <div class="container">
+      <div class="colagem rev">
+        <div class="f f1">🏪</div>
+        <div class="f f2">🏆</div>
+        <div class="f f3">Rede unida,<br>resultados maiores</div>
+      </div>
+      <div class="rev" style="--d:.15s">
+        <span class="chip">Nossa proposta</span>
+        <h2 class="titulo">Campanhas pensadas para quem <span class="serif">vende de verdade.</span></h2>
+        <p class="sub">Uma central interativa para comunicar todas as campanhas de vendas, com iniciativas comerciais desenvolvidas junto aos parceiros da indústria. Informação clara, no seu celular, a qualquer hora.</p>
+        <div class="icones">
+          <div class="ico"><i>🏪</i>Membros da rede</div>
+          <div class="ico"><i>🤝</i>Parceiros da indústria</div>
+          <div class="ico"><i>📋</i>Associados</div>
+          <div class="ico"><i>🎁</i>Premiações</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMPANHAS (carrossel) -->
+  <section class="campanhas" id="campanhas">
+    <div class="container centro">
+      <span class="chip rev">Campanhas ativas</span>
+      <h2 class="titulo rev">Descubra nossas <span class="serif">campanhas</span> em andamento</h2>
+      <p class="sub rev">Baixe regulamentos, manuais e materiais de apoio. Arraste, use as setas ou clique no card para explorar.</p>
+      <div class="filtros rev" id="filtros">
+        <button class="on" data-f="Todas">Todas</button>
+        <button data-f="Lojas">Lojas</button>
+        <button data-f="Equipes">Equipes</button>
+      </div>
+    </div>
+    <div class="palco" id="palco" aria-live="polite"></div>
+    <div class="controles">
+      <button id="prev" aria-label="Anterior">←</button>
+      <div class="pontos" id="pontos"></div>
+      <button id="next" aria-label="Próxima">→</button>
+    </div>
+  </section>
+
+  <!-- NÚMEROS -->
+  <section class="numeros">
+    <div class="container"><div class="grade">
+      <div class="rev"><div class="n"><span data-conta id="n-camp">0</span><span class="serif">+</span></div><small>Campanhas ativas</small></div>
+      <div class="rev" style="--d:.1s"><div class="n"><span data-conta id="n-parc">0</span></div><small>Parceiros da indústria</small></div>
+      <div class="rev" style="--d:.2s"><div class="n"><span data-conta>2</span></div><small>Públicos: lojas e equipes</small></div>
+      <div class="rev" style="--d:.3s"><div class="n"><span data-conta>3</span> <span class="serif">meses</span></div><small>De premiação (Nov–Jan)</small></div>
+    </div></div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="bento" id="como">
+    <div class="container">
+      <div class="centro">
+        <span class="chip rev">Para o balconista</span>
+        <h2 class="titulo rev">Participe em <span class="serif">três passos</span></h2>
+      </div>
+      <div class="grade">
+        <div class="bl escuro rev">
+          <div class="toggle">Avisos de campanha <b id="tg"></b></div>
+          <div>
+            <h3 id="passo-t">Cadastre-se</h3>
+            <p id="passo-d">Preencha seus dados e os da sua loja. Leva menos de 2 minutos.</p>
+            <div class="passos" id="passos">
+              <button class="on" data-i="0"><span>1</span>Cadastre-se</button>
+              <button data-i="1"><span>2</span>Aguarde a aprovação</button>
+              <button data-i="2"><span>3</span>Acompanhe e participe</button>
+            </div>
+          </div>
+          <a class="btn btn-amarelo" href="cadastro.html" style="justify-content:center">Quero me cadastrar <span class="seta">→</span></a>
+        </div>
+        <div class="bl foto rev" style="--d:.12s">
+          <span class="selo">Feito para você</span>
+          <div class="emoji">🏆</div>
+          <a class="btn btn-branco" href="entrar.html">Área do balconista <span class="seta">→</span></a>
+        </div>
+        <div class="bl claro rev" style="--d:.24s">
+          <div class="grande"><span data-conta id="n-camp2">0</span><span class="serif" style="color:var(--azul)">+</span></div>
+          <p class="sub">Campanhas e materiais de apoio sempre atualizados, com os parceiros da indústria.</p>
+          <div class="barra"><div><span>Lojas</span><span id="pl"></span></div><div class="trilho"><i data-w="0" id="bl"></i></div></div>
+          <div class="barra"><div><span>Equipes</span><span id="pe"></span></div><div class="trilho"><i data-w="0" id="be"></i></div></div>
+          <div class="barra"><div><span>Parceiros</span><span>4</span></div><div class="trilho"><i data-w="100"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARCEIROS -->
+  <div class="parceiros" id="parceiros">
+    <div class="rotulo">Parceiros da indústria</div>
+    <div class="trilha" id="trilha"></div>
+  </div>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container"><div class="caixa rev">
+      <h2 class="titulo">Você é <span class="serif" style="color:var(--navy)">balconista?</span></h2>
+      <p class="sub">Cadastre-se para participar das campanhas, acompanhar sua situação e receber avisos de premiação.</p>
+      <a class="btn btn-navy" href="cadastro.html">Quero me cadastrar <span class="seta" style="background:rgba(255,255,255,.2)">→</span></a>
+      <a class="btn btn-branco" href="entrar.html">Já tenho conta</a>
+    </div></div>
+  </section>
+
+  <section id="docs" class="centro" style="padding:50px 0 90px">
+    <div class="container rev">
+      <span class="chip">Documentos</span>
+      <h2 class="titulo" style="font-size:2rem">Regras e <span class="serif">histórico</span></h2>
+      <a class="btn btn-navy" target="_blank" rel="noopener" href="https://docs.google.com/document/d/1sLOIst8kj3DN_P2e2DYTxqpM1_l5oOwq/edit?usp=sharing">Termo de Adesão à Campanhas Internas</a>
+      <a class="btn btn-branco" style="margin-left:8px" target="_blank" rel="noopener" href="https://campanhascoper.tilda.ws/page111844496.html">Histórico de campanhas</a>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="container">
+    <div>COPYRIGHT ©2026, <strong>REDE COPERFARMA</strong>. TODOS OS DIREITOS RESERVADOS.</div>
+    <div class="redes">
+      <a href="https://www.linkedin.com/company/redecoperfarma/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/campanhas.coper/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://chat.whatsapp.com/C1UozDtIzFv0ndtjLHkhuT" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://coperfarma.com.br/" target="_blank" rel="noopener">Site</a>
+    </div>
+  </div>
+</footer>
+<button class="voltar" id="voltar" aria-label="Voltar ao topo">↑</button>
+
+<script src="js/campanhas.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

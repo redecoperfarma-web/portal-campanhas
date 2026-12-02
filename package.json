@@ -1,0 +1,5 @@
+{
+  "name": "portal-campanhas-coper",
+  "private": true,
+  "scripts": { "test": "node --test tests/" }
+}

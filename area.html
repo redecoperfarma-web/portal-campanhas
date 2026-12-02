@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha Área — Campanhas Coper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-lado">
+    <a href="index.html"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper"></a>
+    <div class="sol"></div>
+    <div>
+      <h2>Sua área de <span class="serif">campanhas.</span></h2>
+      <ul>
+        <li><i>🏆</i>Campanhas das equipes</li>
+        <li><i>📲</i>Avisos de premiação</li>
+      </ul>
+    </div>
+    <a class="voltar-link" href="#" id="sair">Sair da conta →</a>
+  </aside>
+
+  <main class="auth-form">
+    <div class="form-card">
+      <h1 id="ola">Carregando…</h1>
+      <p class="sub">Situação do seu cadastro: <span id="selo" class="selo-status pendente">…</span></p>
+      <div id="msg" class="msg"></div>
+      <div class="painel-info" id="info"></div>
+      <a class="btn btn-amarelo" href="index.html#campanhas">Ver campanhas <span class="seta">→</span></a>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return location.replace('entrar.html');
+    const { data: b, error } = await sb.from('balconistas').select('*').eq('id', session.user.id).single();
+    if (error || !b) return mostrar(msg, 'erro', 'Não encontramos seu cadastro. Fale com a equipe da rede.');
+    ola.textContent = 'Olá, ' + b.nome.split(' ')[0] + '!';
+    selo.textContent = b.status; selo.className = 'selo-status ' + b.status;
+    const mask = c => '***.***.' + c.slice(6, 9) + '-' + c.slice(9);
+    info.innerHTML = `
+      <div><b>E-mail</b>${b.email}</div>
+      <div><b>CPF</b>${mask(b.cpf)}</div>
+      <div><b>CNPJ da loja</b>${fmtCnpj(b.cnpj_loja)}</div>
+      <div><b>WhatsApp</b>${fmtTel(b.whatsapp)}</div>`;
+    if (b.status === 'pendente') mostrar(msg, 'ok', 'Seu cadastro está em análise. Você será avisado quando for aprovado.');
+  })();
+  sair.addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+</script>
+</body>
+</html>

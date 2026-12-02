@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Campanhas Coper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-lado">
+    <a href="index.html"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper"></a>
+    <div class="sol"></div>
+    <div>
+      <h2>Bem-vindo de <span class="serif">volta.</span></h2>
+      <ul>
+        <li><i>🏆</i>Veja as campanhas da sua equipe</li>
+        <li><i>✅</i>Confira o status do seu cadastro</li>
+      </ul>
+    </div>
+    <a class="voltar-link" href="index.html">← Voltar ao portal</a>
+  </aside>
+
+  <main class="auth-form">
+    <form class="form-card" id="form">
+      <h1>Área do <span class="serif">balconista</span></h1>
+      <p class="sub">Entre com seu e-mail e senha.</p>
+      <div id="msg" class="msg"></div>
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-navy" id="enviar" type="submit">Entrar <span class="seta" style="background:rgba(255,255,255,.2)">→</span></button>
+      <p class="troca"><a href="#" id="esqueci">Esqueci minha senha</a></p>
+      <p class="troca">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+    </form>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    enviar.disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
+    enviar.disabled = false;
+    if (error) return mostrar(msg, 'erro', /confirm/i.test(error.message) ? 'Confirme seu e-mail antes de entrar.' : 'E-mail ou senha incorretos.');
+    location.href = 'area.html';
+  });
+  esqueci.addEventListener('click', async e => {
+    e.preventDefault();
+    if (!email.value) return mostrar(msg, 'erro', 'Digite seu e-mail acima primeiro.');
+    await sb.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: new URL('entrar.html', location.href).href });
+    mostrar(msg, 'ok', 'Se o e-mail existir, enviamos um link para redefinir a senha.');
+  });
+</script>
+</body>
+</html>
