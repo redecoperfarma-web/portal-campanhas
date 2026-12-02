@@ -27,7 +27,7 @@ begin
       regexp_replace(coalesce(new.raw_user_meta_data->>'cnpj',''), '\D', '', 'g'),
       new.raw_user_meta_data->>'razao_social',
       new.raw_user_meta_data->>'responsavel',
-      new.raw_user_meta_data->>'whatsapp',
+      regexp_replace(coalesce(new.raw_user_meta_data->>'whatsapp',''), '\D', '', 'g'),
       new.raw_user_meta_data->>'email_contato'
     );
   else
@@ -37,7 +37,7 @@ begin
       new.raw_user_meta_data->>'nome',
       regexp_replace(coalesce(new.raw_user_meta_data->>'cpf',''), '\D', '', 'g'),
       regexp_replace(coalesce(new.raw_user_meta_data->>'cnpj_loja',''), '\D', '', 'g'),
-      new.raw_user_meta_data->>'whatsapp',
+      regexp_replace(coalesce(new.raw_user_meta_data->>'whatsapp',''), '\D', '', 'g'),
       new.email
     );
   end if;
@@ -68,3 +68,9 @@ end $$;
 
 -- 5) O site pergunta "sou admin?" com esta função
 grant execute on function public.is_admin() to authenticated;
+
+-- 6) WhatsApp só com números (10 ou 11 dígitos), nas duas tabelas
+alter table public.balconistas drop constraint if exists whatsapp_so_numeros;
+alter table public.balconistas add  constraint whatsapp_so_numeros check (whatsapp ~ '^[0-9]{10,11}$');
+alter table public.lojas       drop constraint if exists whatsapp_so_numeros;
+alter table public.lojas       add  constraint whatsapp_so_numeros check (whatsapp ~ '^[0-9]{10,11}$');

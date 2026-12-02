@@ -43,11 +43,11 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // Descobre se a conta logada é de balconista ou de loja (as regras do banco só devolvem a própria linha)
-  async function carregarConta() {
-    const { data: b } = await sb.from('balconistas').select('*').maybeSingle();
+  // Descobre se a conta logada é de balconista ou de loja (filtra pelo id: o admin enxerga todas as linhas)
+  async function carregarConta(uid) {
+    const { data: b } = await sb.from('balconistas').select('*').eq('id', uid).maybeSingle();
     if (b) return { tipo: 'balconista', dados: b };
-    const { data: l } = await sb.from('lojas').select('*').maybeSingle();
+    const { data: l } = await sb.from('lojas').select('*').eq('id', uid).maybeSingle();
     if (l) return { tipo: 'loja', dados: l };
     return null;
   }
@@ -60,14 +60,14 @@
         <div><b>E-mail</b>${esc(d.email)}</div>
         <div><b>CPF</b>${mascararCpf(d.cpf)}</div>
         <div><b>CNPJ da loja</b>${fmtCnpj(d.cnpj_loja)}</div>
-        <div><b>WhatsApp</b>${fmtTel(d.whatsapp)}</div>`;
+        <div><b>WhatsApp</b>${esc(fmtTel(d.whatsapp))}</div>`;
     } else {
       $('ola').textContent = 'Olá, ' + d.responsavel.split(' ')[0] + '!';
       $('info').innerHTML = `
         <div><b>Loja</b>${esc(d.razao_social)}</div>
         <div><b>CNPJ</b>${fmtCnpj(d.cnpj)}</div>
         <div><b>Responsável</b>${esc(d.responsavel)}</div>
-        <div><b>WhatsApp</b>${fmtTel(d.whatsapp)}</div>
+        <div><b>WhatsApp</b>${esc(fmtTel(d.whatsapp))}</div>
         <div><b>E-mail de contato</b>${esc(d.email)}</div>`;
     }
   }
@@ -75,7 +75,7 @@
   (async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return location.replace('entrar.html');
-    const conta = await carregarConta();
+    const conta = await carregarConta(session.user.id);
     const { data: admin } = await sb.rpc('is_admin');
     if (admin) $('link-admin').hidden = false;
     if (!conta) {

@@ -27,7 +27,7 @@ function lerPosicao(v) {
   return m ? Number(m[1]) : null;
 }
 
-// linhas: resultado de XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' })
+// linhas: resultado de linhasDaPlanilha() (células podem vir como texto ou número)
 // tipo: 'Equipes' (ganhador por CPF) ou 'Lojas' (ganhador por CNPJ)
 function processarLinhas(linhas, tipo) {
   const validas = [], erros = [], vistos = new Set();
@@ -51,6 +51,7 @@ function processarLinhas(linhas, tipo) {
     if (!cnpj) motivos.push('CNPJ faltando');
     else if (!U.cnpjValido(cnpj)) motivos.push('CNPJ inválido');
 
+    const premioNumero = typeof r.premio === 'number' ? r.premio : null;   // célula numérica no Excel
     const premio = texto(r.premio);
     if (!premio) motivos.push('PRÊMIO vazio');
 
@@ -74,10 +75,18 @@ function processarLinhas(linhas, tipo) {
       posicao,
       numero_sorte,
       premio,
-      valor: U.lerValor(premio),
+      valor: premioNumero !== null ? premioNumero : U.lerValor(premio),
     });
   });
   return { validas, erros };
+}
+
+// Lê o arquivo com SheetJS e devolve as linhas (objetos cabeçalho -> valor).
+// raw: true mantém números grandes (CNPJ) inteiros; CSV é lido como texto para não perder zeros nem acentos.
+// conteudo: ArrayBuffer (xlsx/xls) ou string (csv)
+function linhasDaPlanilha(XLSX, conteudo, ehCsv) {
+  const wb = ehCsv ? XLSX.read(conteudo, { type: 'string', raw: true }) : XLSX.read(conteudo);
+  return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: true, defval: '' });
 }
 
 // Já existe envio da mesma campanha, tipo e data?
@@ -86,4 +95,4 @@ function envioRepetido(envios, novo) {
     && e.tipo === novo.tipo && e.data_sorteio === novo.data_sorteio);
 }
 
-if (typeof module !== 'undefined') module.exports = { campoDoCabecalho, lerPosicao, processarLinhas, envioRepetido };
+if (typeof module !== 'undefined') module.exports = { campoDoCabecalho, lerPosicao, processarLinhas, envioRepetido, linhasDaPlanilha };

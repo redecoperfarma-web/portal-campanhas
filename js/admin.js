@@ -72,10 +72,10 @@ async function carregarCadastros(tipo, status) {
 
   if (tipo === 'balconistas') {
     $('c-tabela').innerHTML = `<thead><tr><th>Nome</th><th>CPF</th><th>CNPJ da loja</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Situação</th><th></th></tr></thead><tbody>` +
-      contas.map(c => `<tr><td>${esc(c.nome)}${alerta(c)}</td><td>${fmtCpf(c.cpf)}</td><td>${fmtCnpj(c.cnpj_loja)}</td><td>${fmtTel(c.whatsapp)}</td><td>${esc(c.email)}</td><td>${data(c.criado_em)}</td><td>${selo(c.status)}</td><td class="acoes">${botoes(c)}</td></tr>`).join('') + '</tbody>';
+      contas.map(c => `<tr><td>${esc(c.nome)}${alerta(c)}</td><td>${fmtCpf(c.cpf)}</td><td>${fmtCnpj(c.cnpj_loja)}</td><td>${esc(fmtTel(c.whatsapp))}</td><td>${esc(c.email)}</td><td>${data(c.criado_em)}</td><td>${selo(c.status)}</td><td class="acoes">${botoes(c)}</td></tr>`).join('') + '</tbody>';
   } else {
     $('c-tabela').innerHTML = `<thead><tr><th>Razão social</th><th>CNPJ</th><th>Responsável</th><th>WhatsApp</th><th>E-mail</th><th>Cadastro</th><th>Situação</th><th></th></tr></thead><tbody>` +
-      contas.map(c => `<tr><td>${esc(c.razao_social)}${alerta(c)}</td><td>${fmtCnpj(c.cnpj)}</td><td>${esc(c.responsavel)}</td><td>${fmtTel(c.whatsapp)}</td><td>${esc(c.email)}</td><td>${data(c.criado_em)}</td><td>${selo(c.status)}</td><td class="acoes">${botoes(c)}</td></tr>`).join('') + '</tbody>';
+      contas.map(c => `<tr><td>${esc(c.razao_social)}${alerta(c)}</td><td>${fmtCnpj(c.cnpj)}</td><td>${esc(c.responsavel)}</td><td>${esc(fmtTel(c.whatsapp))}</td><td>${esc(c.email)}</td><td>${data(c.criado_em)}</td><td>${selo(c.status)}</td><td class="acoes">${botoes(c)}</td></tr>`).join('') + '</tbody>';
   }
 }
 
@@ -98,9 +98,8 @@ async function acaoCadastro(e) {
 
 // ------------------------------------------------------------ GANHADORES
 async function lerArquivo(file) {
-  const wb = XLSX.read(await file.arrayBuffer());
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  return XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' });
+  const ehCsv = /\.csv$/i.test(file.name);
+  return linhasDaPlanilha(XLSX, ehCsv ? await file.text() : await file.arrayBuffer(), ehCsv);
 }
 
 async function escolherArquivo() {

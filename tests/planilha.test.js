@@ -58,3 +58,42 @@ test('envioRepetido compara campanha sem caixa, tipo e data', () => {
   assert.equal(p.envioRepetido(envios, { campanha: 'PRINCIPIA ', tipo: 'Equipes', data_sorteio: '2026-09-17' }), true);
   assert.equal(p.envioRepetido(envios, { campanha: 'PRINCIPIA', tipo: 'Lojas', data_sorteio: '2026-09-17' }), false);
 });
+
+// ---- Leitura real com SheetJS (a mesma biblioteca que o painel usa) ----
+const XLSX = require('xlsx');
+function xlsxComLinhas(aoa) {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Ganhadores');
+  return XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+}
+
+test('linhasDaPlanilha: CNPJ numérico do Excel chega com todos os dígitos', () => {
+  const arq = xlsxComLinhas([
+    ['COLABORADOR', 'CPF', 'RAZÃO SOCIAL', 'CNPJ', 'CUPONS', 'POSIÇÃO', 'Nº DA SORTE', 'PRÊMIO'],
+    ['MARIA TESTE', 12345678909, 'FARMACIA', 11222333000181, 3, 1, 361254, 'R$ 200'],
+    ['ANA TESTE', 9876543229, 'FARMACIA', 1234567000195, 2, 2, 361255, 'R$ 100'],
+  ]);
+  const r = p.processarLinhas(p.linhasDaPlanilha(XLSX, arq, false), 'Equipes');
+  assert.deepEqual(r.erros, []);
+  assert.equal(r.validas[0].cnpj, '11222333000181');
+  assert.equal(r.validas[1].cnpj, '01234567000195');
+  assert.equal(r.validas[1].cpf, '09876543229');
+});
+
+test('linhasDaPlanilha: prêmio digitado como número entra no total', () => {
+  const arq = xlsxComLinhas([
+    ['RAZÃO SOCIAL', 'CNPJ', 'POSIÇÃO', 'Nº DA SORTE', 'PRÊMIO'],
+    ['FARMACIA', '11.222.333/0001-81', 1, '1', 200.5],
+    ['FARMACIA', '01.234.567/0001-95', 2, '2', 1500],
+  ]);
+  const r = p.processarLinhas(p.linhasDaPlanilha(XLSX, arq, false), 'Lojas');
+  assert.deepEqual(r.validas.map(v => v.valor), [200.5, 1500]);
+});
+
+test('linhasDaPlanilha: CSV com ponto e vírgula mantém zeros do nº da sorte', () => {
+  const csv = 'RAZÃO SOCIAL;CNPJ;POSIÇÃO;Nº DA SORTE;PRÊMIO\nFARMACIA;11222333000181;1;000123;R$ 200\n';
+  const r = p.processarLinhas(p.linhasDaPlanilha(XLSX, csv, true), 'Lojas');
+  assert.deepEqual(r.erros, []);
+  assert.equal(r.validas[0].numero_sorte, '000123');
+  assert.equal(r.validas[0].cnpj, '11222333000181');
+});
