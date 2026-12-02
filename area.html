@@ -15,8 +15,8 @@
     <div>
       <h2>Sua área de <span class="serif">campanhas.</span></h2>
       <ul>
-        <li><i>🏆</i>Campanhas das equipes</li>
-        <li><i>📲</i>Avisos de premiação</li>
+        <li><i>🎁</i>Histórico dos seus prêmios</li>
+        <li><i>✅</i>Situação do seu cadastro</li>
       </ul>
     </div>
     <a class="voltar-link" href="#" id="sair">Sair da conta →</a>
@@ -25,8 +25,10 @@
   <main class="auth-form">
     <div class="form-card">
       <h1 id="ola">Carregando…</h1>
-      <p class="sub">Situação do seu cadastro: <span id="selo" class="selo-status pendente">…</span></p>
+      <p class="sub">Situação do cadastro: <span id="selo" class="selo-status pendente">…</span></p>
       <div id="msg" class="msg"></div>
+      <a class="btn btn-branco" id="link-admin" href="admin.html" hidden style="margin-bottom:18px">Painel do administrador <span class="seta">→</span></a>
+      <section id="premios" hidden></section>
       <div class="painel-info" id="info"></div>
       <a class="btn btn-amarelo" href="index.html#campanhas">Ver campanhas <span class="seta">→</span></a>
     </div>
@@ -38,21 +40,56 @@
 <script src="js/util.js"></script>
 <script src="js/auth.js"></script>
 <script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Descobre se a conta logada é de balconista ou de loja (as regras do banco só devolvem a própria linha)
+  async function carregarConta() {
+    const { data: b } = await sb.from('balconistas').select('*').maybeSingle();
+    if (b) return { tipo: 'balconista', dados: b };
+    const { data: l } = await sb.from('lojas').select('*').maybeSingle();
+    if (l) return { tipo: 'loja', dados: l };
+    return null;
+  }
+
+  function mostrarDados(conta) {
+    const d = conta.dados;
+    if (conta.tipo === 'balconista') {
+      $('ola').textContent = 'Olá, ' + d.nome.split(' ')[0] + '!';
+      $('info').innerHTML = `
+        <div><b>E-mail</b>${esc(d.email)}</div>
+        <div><b>CPF</b>${mascararCpf(d.cpf)}</div>
+        <div><b>CNPJ da loja</b>${fmtCnpj(d.cnpj_loja)}</div>
+        <div><b>WhatsApp</b>${fmtTel(d.whatsapp)}</div>`;
+    } else {
+      $('ola').textContent = 'Olá, ' + d.responsavel.split(' ')[0] + '!';
+      $('info').innerHTML = `
+        <div><b>Loja</b>${esc(d.razao_social)}</div>
+        <div><b>CNPJ</b>${fmtCnpj(d.cnpj)}</div>
+        <div><b>Responsável</b>${esc(d.responsavel)}</div>
+        <div><b>WhatsApp</b>${fmtTel(d.whatsapp)}</div>
+        <div><b>E-mail de contato</b>${esc(d.email)}</div>`;
+    }
+  }
+
   (async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return location.replace('entrar.html');
-    const { data: b, error } = await sb.from('balconistas').select('*').eq('id', session.user.id).single();
-    if (error || !b) return mostrar(msg, 'erro', 'Não encontramos seu cadastro. Fale com a equipe da rede.');
-    ola.textContent = 'Olá, ' + b.nome.split(' ')[0] + '!';
-    selo.textContent = b.status; selo.className = 'selo-status ' + b.status;
-    info.innerHTML = `
-      <div><b>E-mail</b>${b.email}</div>
-      <div><b>CPF</b>${mascararCpf(b.cpf)}</div>
-      <div><b>CNPJ da loja</b>${fmtCnpj(b.cnpj_loja)}</div>
-      <div><b>WhatsApp</b>${fmtTel(b.whatsapp)}</div>`;
-    if (b.status === 'pendente') mostrar(msg, 'ok', 'Seu cadastro está em análise. Você será avisado quando for aprovado.');
+    const conta = await carregarConta();
+    const { data: admin } = await sb.rpc('is_admin');
+    if (admin) $('link-admin').hidden = false;
+    if (!conta) {
+      $('ola').textContent = 'Olá!';
+      return mostrar($('msg'), 'erro', 'Não encontramos seu cadastro. Fale com a equipe da rede.');
+    }
+    mostrarDados(conta);
+    const st = conta.dados.status;
+    $('selo').textContent = st; $('selo').className = 'selo-status ' + st;
+    if (st === 'pendente') mostrar($('msg'), 'ok', 'Seu cadastro está em análise. Assim que for aprovado, seus prêmios aparecem aqui.');
+    if (st === 'recusado') mostrar($('msg'), 'erro', 'Seu cadastro não foi aprovado. Fale com a equipe da rede.');
   })();
-  sair.addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
+
+  $('sair').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
 </script>
 </body>
 </html>

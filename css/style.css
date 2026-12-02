@@ -239,6 +239,18 @@ section { position: relative; padding: 100px 0; }
 .selo-status { display: inline-block; padding: 4px 14px; border-radius: 99px; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
 .selo-status.pendente { background: #fff3cd; color: #7a5b00; } .selo-status.aprovado { background: #d6f5e0; color: #146c36; } .selo-status.recusado { background: #fdecec; color: #a11; }
 
+/* ---------- Abas (cadastro, entrar, admin) ---------- */
+.abas { display: inline-flex; gap: 4px; padding: 5px; background: #e5eef7; border-radius: 99px; margin-bottom: 22px; }
+.abas button { border: 0; background: transparent; padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: .85rem; color: var(--suave); transition: .2s; }
+.abas button.on { background: #fff; color: var(--azul); box-shadow: 0 4px 12px -6px rgba(6,35,74,.3); }
+
+/* ---------- Abas (cadastro, entrar, admin) ---------- */
+.abas { display: inline-flex; gap: 4px; padding: 5px; background: #e5eef7; border-radius: 99px; margin-bottom: 22px; }
+.abas button { border: 0; background: transparent; padding: 9px 18px; border-radius: 99px; font-weight: 700; font-size: .85rem; color: var(--suave); transition: .2s; }
+.abas button.on { background: #fff; color: var(--azul); box-shadow: 0 4px 12px -6px rgba(6,35,74,.3); }
+.form-card .abas button { width: auto; }
+[hidden] { display: none !important; }
+
 /* ---------- Responsivo ---------- */
 @media (max-width: 960px) {
   .nav-links, .nav-acoes .btn-vidro { display: none; }

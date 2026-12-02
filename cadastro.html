@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cadastro do Balconista — Campanhas Coper</title>
+  <title>Cadastro — Campanhas Coper</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,8 +15,8 @@
     <div>
       <h2>Entre para o time que <span class="serif">ganha</span> prêmios.</h2>
       <ul>
-        <li><i>🏆</i>Participe das campanhas da sua equipe</li>
-        <li><i>📲</i>Receba avisos de premiação</li>
+        <li><i>🏆</i>Participe das campanhas da Rede</li>
+        <li><i>🎁</i>Veja o histórico dos seus prêmios</li>
         <li><i>✅</i>Acompanhe a situação do seu cadastro</li>
       </ul>
     </div>
@@ -24,30 +24,57 @@
   </aside>
 
   <main class="auth-form">
-    <form class="form-card" id="form" novalidate>
-      <h1>Cadastro do <span class="serif">balconista</span></h1>
-      <p class="sub">Preencha seus dados para participar das campanhas.</p>
+    <div class="form-card">
+      <div class="abas" id="abas">
+        <button type="button" class="on" data-aba="balconista">Sou balconista</button>
+        <button type="button" data-aba="loja">Sou loja</button>
+      </div>
       <div id="msg" class="msg"></div>
 
-      <div class="campo"><label for="nome">Nome completo</label><input id="nome" required autocomplete="name"></div>
-      <div class="linha">
-        <div class="campo"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" required></div>
-        <div class="campo"><label for="whatsapp">WhatsApp</label><input id="whatsapp" inputmode="tel" placeholder="(00) 00000-0000" required></div>
-      </div>
-      <div class="campo"><label for="cnpj">CNPJ da loja</label><input id="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" required></div>
-      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
-      <div class="linha">
-        <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" minlength="8" autocomplete="new-password" required><div class="forca"><i id="forca"></i></div></div>
-        <div class="campo"><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password" required></div>
-      </div>
+      <!-- BALCONISTA -->
+      <form id="form-balconista" novalidate>
+        <h1>Cadastro do <span class="serif">balconista</span></h1>
+        <p class="sub">Preencha seus dados para participar das campanhas.</p>
+        <div class="campo"><label for="nome">Nome completo</label><input id="nome" required autocomplete="name"></div>
+        <div class="linha">
+          <div class="campo"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" required></div>
+          <div class="campo"><label for="whatsapp">WhatsApp</label><input id="whatsapp" inputmode="tel" placeholder="(00) 00000-0000" required></div>
+        </div>
+        <div class="campo"><label for="cnpj">CNPJ da loja</label><input id="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" required></div>
+        <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+        <div class="linha">
+          <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" minlength="8" autocomplete="new-password" required><div class="forca"><i id="forca"></i></div></div>
+          <div class="campo"><label for="senha2">Repita a senha</label><input id="senha2" type="password" autocomplete="new-password" required></div>
+        </div>
+        <label class="check"><input type="checkbox" id="termos">
+          <span>Li e aceito o <a target="_blank" rel="noopener" href="https://docs.google.com/document/d/1sLOIst8kj3DN_P2e2DYTxqpM1_l5oOwq/edit?usp=sharing">Termo de Adesão</a> e autorizo o uso dos meus dados para fins das campanhas (LGPD).</span>
+        </label>
+        <button class="btn btn-navy" id="enviar" type="submit">Cadastrar <span class="seta" style="background:rgba(255,255,255,.2)">→</span></button>
+      </form>
 
-      <label class="check"><input type="checkbox" id="termos">
-        <span>Li e aceito o <a target="_blank" rel="noopener" href="https://docs.google.com/document/d/1sLOIst8kj3DN_P2e2DYTxqpM1_l5oOwq/edit?usp=sharing">Termo de Adesão</a> e autorizo o uso dos meus dados para fins das campanhas (LGPD).</span>
-      </label>
+      <!-- LOJA -->
+      <form id="form-loja" novalidate hidden>
+        <h1>Cadastro da <span class="serif">loja</span></h1>
+        <p class="sub">A loja entra com o CNPJ e a senha criada aqui.</p>
+        <div class="campo"><label for="l-cnpj">CNPJ</label><input id="l-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" required></div>
+        <div class="campo"><label for="l-razao">Razão social</label><input id="l-razao" required></div>
+        <div class="linha">
+          <div class="campo"><label for="l-resp">Nome do responsável</label><input id="l-resp" required autocomplete="name"></div>
+          <div class="campo"><label for="l-whats">WhatsApp</label><input id="l-whats" inputmode="tel" placeholder="(00) 00000-0000" required></div>
+        </div>
+        <div class="campo"><label for="l-email">E-mail de contato</label><input id="l-email" type="email" autocomplete="email" required></div>
+        <div class="linha">
+          <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" type="password" minlength="8" autocomplete="new-password" required></div>
+          <div class="campo"><label for="l-senha2">Repita a senha</label><input id="l-senha2" type="password" autocomplete="new-password" required></div>
+        </div>
+        <label class="check"><input type="checkbox" id="l-termos">
+          <span>Li e aceito o <a target="_blank" rel="noopener" href="https://docs.google.com/document/d/1sLOIst8kj3DN_P2e2DYTxqpM1_l5oOwq/edit?usp=sharing">Termo de Adesão</a> e autorizo o uso dos dados da loja para fins das campanhas (LGPD).</span>
+        </label>
+        <button class="btn btn-navy" id="l-enviar" type="submit">Cadastrar loja <span class="seta" style="background:rgba(255,255,255,.2)">→</span></button>
+      </form>
 
-      <button class="btn btn-navy" id="enviar" type="submit">Cadastrar <span class="seta" style="background:rgba(255,255,255,.2)">→</span></button>
       <p class="troca">Já tem conta? <a href="entrar.html">Entrar</a></p>
-    </form>
+    </div>
   </main>
 </div>
 
@@ -56,45 +83,83 @@
 <script src="js/util.js"></script>
 <script src="js/auth.js"></script>
 <script>
-  mascara(cpf, fmtCpf); mascara(cnpj, fmtCnpj); mascara(whatsapp, fmtTel);
+  const $ = id => document.getElementById(id);
+  const msg = $('msg');
+
+  // Abas
+  document.querySelectorAll('#abas button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x === b));
+    $('form-balconista').hidden = b.dataset.aba !== 'balconista';
+    $('form-loja').hidden = b.dataset.aba !== 'loja';
+    msg.className = 'msg';
+  }));
+  if (location.hash === '#loja') document.querySelector('[data-aba="loja"]').click();
+
+  mascara($('cpf'), fmtCpf); mascara($('cnpj'), fmtCnpj); mascara($('whatsapp'), fmtTel);
+  mascara($('l-cnpj'), fmtCnpj); mascara($('l-whats'), fmtTel);
 
   // Força da senha
-  senha.addEventListener('input', () => {
-    const v = senha.value; let p = 0;
+  $('senha').addEventListener('input', () => {
+    const v = $('senha').value; let p = 0;
     if (v.length >= 8) p++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) p++; if (/\d/.test(v)) p++; if (/[^\w]/.test(v)) p++;
-    forca.style.width = (p * 25) + '%'; forca.style.background = ['#d33', '#e67e22', '#f1c40f', '#2ecc71', '#27ae60'][p];
+    $('forca').style.width = (p * 25) + '%'; $('forca').style.background = ['#d33', '#e67e22', '#f1c40f', '#2ecc71', '#27ae60'][p];
   });
-  // Marca campo inválido ao sair
   const marca = (el, ok) => el.classList.toggle('erro', !ok && el.value !== '');
-  cpf.addEventListener('blur', () => marca(cpf, cpfValido(cpf.value)));
-  cnpj.addEventListener('blur', () => marca(cnpj, cnpjValido(cnpj.value)));
+  $('cpf').addEventListener('blur', () => marca($('cpf'), cpfValido($('cpf').value)));
+  $('cnpj').addEventListener('blur', () => marca($('cnpj'), cnpjValido($('cnpj').value)));
+  $('l-cnpj').addEventListener('blur', () => marca($('l-cnpj'), cnpjValido($('l-cnpj').value)));
 
-  form.addEventListener('submit', async e => {
+  function validarSenha(s1, s2) {
+    if (s1.length < 8) return 'A senha precisa ter ao menos 8 caracteres.';
+    if (s1 !== s2) return 'As senhas não conferem.';
+    return '';
+  }
+
+  async function cadastrar(botao, email, senha, dados, textoDuplicado, form) {
+    botao.disabled = true;
+    const { error } = await sb.auth.signUp({ email, password: senha, options: { data: dados } });
+    botao.disabled = false;
+    if (error) {
+      const dup = /already|registered|duplicate|database/i.test(error.message);
+      return mostrar(msg, 'erro', dup ? textoDuplicado : 'Não foi possível cadastrar: ' + error.message);
+    }
+    await sb.auth.signOut();   // sem confirmação de e-mail o Supabase já loga; saímos para a pessoa entrar pela tela de login
+    form.reset();
+    mostrar(msg, 'ok', 'Cadastro enviado! Agora é só aguardar a aprovação da equipe. Você já pode entrar para acompanhar.');
+    scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('form-balconista').addEventListener('submit', async e => {
     e.preventDefault();
-    const d = { nome: nome.value.trim(), cpf: soDigitos(cpf.value), cnpj_loja: soDigitos(cnpj.value),
-                whatsapp: soDigitos(whatsapp.value), email: email.value.trim() };
-    if (d.nome.split(' ').length < 2) return mostrar(msg, 'erro', 'Informe nome e sobrenome.');
+    const d = { tipo: 'balconista', nome: $('nome').value.trim(), cpf: soDigitos($('cpf').value),
+                cnpj_loja: soDigitos($('cnpj').value), whatsapp: soDigitos($('whatsapp').value) };
+    const email = $('email').value.trim();
+    if (d.nome.split(/\s+/).length < 2) return mostrar(msg, 'erro', 'Informe nome e sobrenome.');
     if (!cpfValido(d.cpf)) return mostrar(msg, 'erro', 'CPF inválido.');
     if (!cnpjValido(d.cnpj_loja)) return mostrar(msg, 'erro', 'CNPJ da loja inválido.');
     if (d.whatsapp.length < 10) return mostrar(msg, 'erro', 'WhatsApp inválido.');
-    if (senha.value.length < 8) return mostrar(msg, 'erro', 'A senha precisa ter ao menos 8 caracteres.');
-    if (senha.value !== senha2.value) return mostrar(msg, 'erro', 'As senhas não conferem.');
-    if (!termos.checked) return mostrar(msg, 'erro', 'É preciso aceitar o Termo de Adesão.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return mostrar(msg, 'erro', 'E-mail inválido.');
+    const erroSenha = validarSenha($('senha').value, $('senha2').value);
+    if (erroSenha) return mostrar(msg, 'erro', erroSenha);
+    if (!$('termos').checked) return mostrar(msg, 'erro', 'É preciso aceitar o Termo de Adesão.');
+    await cadastrar($('enviar'), email, $('senha').value, d, 'Este e-mail ou CPF já está cadastrado.', e.target);
+    $('forca').style.width = '0';
+  });
 
-    enviar.disabled = true; enviar.firstChild.textContent = 'Enviando… ';
-    const { error } = await sb.auth.signUp({
-      email: d.email, password: senha.value,
-      options: { data: { nome: d.nome, cpf: d.cpf, cnpj_loja: d.cnpj_loja, whatsapp: d.whatsapp },
-                 }
-    });
-    enviar.disabled = false; enviar.firstChild.textContent = 'Cadastrar ';
-    if (error) {
-      const dup = /already|registered|duplicate|database/i.test(error.message);
-      return mostrar(msg, 'erro', dup ? 'Este e-mail ou CPF já está cadastrado.' : 'Não foi possível cadastrar: ' + error.message);
-    }
-    form.reset(); forca.style.width = '0';
-    mostrar(msg, 'ok', 'Cadastro enviado! Agora é só aguardar a aprovação da equipe. Você já pode entrar para acompanhar.');
-    scrollTo({ top: 0, behavior: 'smooth' });
+  $('form-loja').addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = { tipo: 'loja', cnpj: soDigitos($('l-cnpj').value), razao_social: $('l-razao').value.trim(),
+                responsavel: $('l-resp').value.trim(), whatsapp: soDigitos($('l-whats').value),
+                email_contato: $('l-email').value.trim() };
+    if (!cnpjValido(d.cnpj)) return mostrar(msg, 'erro', 'CNPJ inválido.');
+    if (d.razao_social.length < 3) return mostrar(msg, 'erro', 'Informe a razão social.');
+    if (d.responsavel.split(/\s+/).length < 2) return mostrar(msg, 'erro', 'Informe nome e sobrenome do responsável.');
+    if (d.whatsapp.length < 10) return mostrar(msg, 'erro', 'WhatsApp inválido.');
+    if (!/^\S+@\S+\.\S+$/.test(d.email_contato)) return mostrar(msg, 'erro', 'E-mail inválido.');
+    const erroSenha = validarSenha($('l-senha').value, $('l-senha2').value);
+    if (erroSenha) return mostrar(msg, 'erro', erroSenha);
+    if (!$('l-termos').checked) return mostrar(msg, 'erro', 'É preciso aceitar o Termo de Adesão.');
+    await cadastrar($('l-enviar'), emailLoja(d.cnpj), $('l-senha').value, d, 'Esta loja (CNPJ) já está cadastrada.', e.target);
   });
 </script>
 </body>
