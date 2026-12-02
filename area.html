@@ -87,7 +87,26 @@
     $('selo').textContent = st; $('selo').className = 'selo-status ' + st;
     if (st === 'pendente') mostrar($('msg'), 'ok', 'Seu cadastro está em análise. Assim que for aprovado, seus prêmios aparecem aqui.');
     if (st === 'recusado') mostrar($('msg'), 'erro', 'Seu cadastro não foi aprovado. Fale com a equipe da rede.');
+    if (st === 'aprovado') mostrarPremios();
   })();
+
+  // Histórico de prêmios (a função do banco só devolve os prêmios de quem está logado e aprovado)
+  async function mostrarPremios() {
+    const { data: lista, error } = await sb.rpc('meus_premios');
+    const s = $('premios'); s.hidden = false;
+    if (error) { s.innerHTML = '<div class="premios-vazio">Não foi possível carregar seus prêmios agora.</div>'; return; }
+    const total = totalEmDinheiro(lista.map(p => ({ valor: p.valor === null ? null : Number(p.valor) })));
+    s.innerHTML = `
+      <div class="premios-topo"><h2>Meus prêmios</h2>${total > 0 ? `<span class="total">Total: ${fmtReais(total)}</span>` : ''}</div>
+      ${lista.length ? lista.map(p => `
+        <div class="premio-item">
+          <span class="quando">${fmtData(p.data_sorteio)}</span>
+          <span class="camp">${esc(p.campanha)}</span>
+          <span class="valor">${p.valor !== null ? fmtReais(Number(p.valor)) : esc(p.premio)}</span>
+          <span class="det">${p.posicao}º lugar · nº da sorte ${esc(p.numero_sorte)}</span>
+        </div>`).join('')
+      : '<div class="premios-vazio">Você ainda não foi sorteado. Continue participando! 🍀</div>'}`;
+  }
 
   $('sair').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
 </script>
