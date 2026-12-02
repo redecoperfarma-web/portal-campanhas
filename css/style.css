@@ -251,6 +251,47 @@ section { position: relative; padding: 100px 0; }
 .form-card .abas button { width: auto; }
 [hidden] { display: none !important; }
 
+/* ---------- Painel do administrador ---------- */
+.admin-topo { display: flex; align-items: center; gap: 24px; padding: 16px 4%; color: #fff;
+  background: linear-gradient(160deg, #041936, var(--azul) 70%, var(--azul-2)); }
+.admin-topo .logo { height: 38px; width: auto; }
+.admin-topo strong { font-size: 1.15rem; flex: 1; } .admin-topo .serif { color: var(--aqua); font-size: 1.2em; }
+.admin-topo nav a { font-weight: 600; opacity: .9; } .admin-topo nav a:hover { color: var(--amarelo); }
+.admin-corpo { padding: 32px 0 80px; }
+.painel { background: #fff; border-radius: var(--raio); padding: 28px; box-shadow: 0 10px 40px -24px rgba(6,35,74,.35); }
+.painel h2 { font-size: 1.4rem; letter-spacing: -.01em; }
+.painel .sub { color: var(--suave); font-size: .9rem; margin: 6px 0 18px; }
+.painel-filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 20px; }
+.painel-filtros label { display: grid; gap: 6px; font-weight: 700; font-size: .78rem; }
+.painel-filtros select, .painel-filtros input { padding: 10px 14px; border: 1.5px solid #cfdeed; border-radius: 12px; font: inherit; font-weight: 500; background: #fff; }
+.painel-filtros .contagem { margin-left: auto; color: var(--suave); font-size: .85rem; }
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.tabela th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); padding: 10px 12px; border-bottom: 2px solid #e0ebf6; white-space: nowrap; }
+.tabela td { padding: 12px; border-bottom: 1px solid #edf3f9; vertical-align: top; }
+.tabela td.vazio { color: var(--suave); text-align: center; padding: 30px; }
+.tabela .acoes { white-space: nowrap; text-align: right; }
+.mini { border: 1.5px solid #cfdeed; background: #fff; border-radius: 99px; padding: 5px 12px; font-weight: 700; font-size: .75rem; margin-left: 4px; }
+.mini.ok { background: #d6f5e0; border-color: #b5e8c6; color: #146c36; }
+.mini.perigo { color: #a11; border-color: #f3c8c8; }
+.mini:disabled { opacity: .5; }
+.aviso { margin-top: 6px; display: inline-block; background: #fff3cd; color: #7a5b00; padding: 3px 10px; border-radius: 10px; font-size: .74rem; font-weight: 700; }
+.resumo { margin: 6px 0 12px; }
+.erros-lista { background: #fdecec; color: #a11; border-radius: 14px; padding: 12px 16px; font-size: .84rem; margin-bottom: 14px; max-height: 180px; overflow: auto; }
+#g-salvar { margin-top: 18px; }
+#g-salvar:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Meus prêmios ---------- */
+.premios-topo { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
+.premios-topo h2 { font-size: 1.3rem; }
+.premios-topo .total { font-weight: 800; color: var(--azul); }
+.premio-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: center; background: #fff; border: 1px solid #e0ebf6; border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; }
+.premio-item .quando { font-size: .78rem; color: var(--suave); font-weight: 700; }
+.premio-item .camp { font-weight: 800; }
+.premio-item .det { grid-column: 2; font-size: .8rem; color: var(--suave); }
+.premio-item .valor { grid-row: 1 / span 2; grid-column: 3; font-weight: 800; color: #146c36; text-align: right; }
+.premios-vazio { background: #fff; border: 1px dashed #cfdeed; border-radius: 16px; padding: 18px; text-align: center; color: var(--suave); margin-bottom: 10px; }
+
 /* ---------- Responsivo ---------- */
 @media (max-width: 960px) {
   .nav-links, .nav-acoes .btn-vidro { display: none; }

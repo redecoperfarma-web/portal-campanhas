@@ -49,3 +49,8 @@ test('nomesDiferentes ignora acento, caixa e espaços', () => {
   assert.equal(u.nomesDiferentes('Jéssica', 'JESSICA'), false);
   assert.equal(u.nomesDiferentes('Jessica', 'Dejanira'), true);
 });
+
+test('fmtData converte data do banco sem mexer no fuso', () => {
+  assert.equal(u.fmtData('2026-09-17'), '17/09/2026');
+  assert.equal(u.fmtData('2026-01-01T00:00:00+00:00'), '01/01/2026');
+});

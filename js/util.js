@@ -56,7 +56,10 @@ const normalizarTexto = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g
 
 const nomesDiferentes = (a, b) => normalizarTexto(a) !== normalizarTexto(b);
 
+// '2026-09-17' -> '17/09/2026' (sem usar Date, para não mudar o dia por causa do fuso)
+const fmtData = s => String(s ?? '').slice(0, 10).split('-').reverse().join('/');
+
 if (typeof module !== 'undefined') module.exports = {
   soDigitos, documento, cpfValido, cnpjValido, fmtCpf, fmtCnpj, fmtTel, mascararCpf,
-  emailLoja, lerValor, totalEmDinheiro, fmtReais, normalizarTexto, nomesDiferentes
+  emailLoja, lerValor, totalEmDinheiro, fmtReais, normalizarTexto, nomesDiferentes, fmtData
 };
