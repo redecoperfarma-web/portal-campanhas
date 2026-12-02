@@ -1,44 +1,70 @@
-# Passo a passo — Portal Campanhas Coper com cadastro de balconista
+# Passo a passo — Portal Campanhas Coper
 
 ## Estrutura da pasta
 ```
-index.html        portal (página inicial)
-cadastro.html     cadastro do balconista
-entrar.html       login
-area.html         área do balconista (mostra status do cadastro)
-css/style.css     visual
-js/campanhas.js   lista de campanhas (edite aqui para adicionar/remover; alimenta carrossel, filtros e números)
-js/main.js        interatividade (carrossel, animações, contadores, menu)
-js/config.js      URL e chave do Supabase  <-- você preenche
-js/auth.js        validação CPF/CNPJ + conexão
-supabase/schema.sql  banco de dados e segurança
+index.html          portal (página inicial)
+cadastro.html       cadastro (abas: balconista / loja)
+entrar.html         login (balconista por e-mail, loja por CNPJ)
+nova-senha.html     tela aberta pelo link de "esqueci minha senha"
+area.html           área do participante (situação + Meus prêmios)
+admin.html          painel do administrador (Cadastros / Ganhadores)
+css/style.css       visual
+js/campanhas.js     lista de campanhas da vitrine (edite para adicionar/remover)
+js/main.js          animações da página inicial
+js/config.js        endereço e chave pública do Supabase
+js/util.js          validação de CPF/CNPJ, formatos, valores
+js/planilha.js      leitura da lista de ganhadores
+js/auth.js          conexão com o Supabase
+js/admin.js         funcionamento do painel
+supabase/01-base.sql, 02-lojas.sql, 03-premios.sql   banco de dados (rodar nessa ordem, uma vez)
+tests/              testes automáticos (rodar com: npm test)
 ```
 
-## 1. Abrir no VS Code
-Abra a pasta do portal no VS Code. Para testar localmente, instale a extensão **Live Server** e clique em "Go Live".
+## 1. Criar o projeto no Supabase (uma vez)
+1. Entre em supabase.com > **New project**. Nome: `portal-campanhas`. Crie e **guarde** a senha do banco. Região: **South America (São Paulo)**.
+2. Menu lateral **SQL Editor** > **New query**. Abra `supabase/01-base.sql` no VS Code, copie tudo, cole e clique **Run**. Deve aparecer *Success*.
+3. Repita com `supabase/02-lojas.sql` e depois com `supabase/03-premios.sql` (nessa ordem).
+4. **Project Settings** (engrenagem) > **API** (ou *Data API*): copie **Project URL** e a chave **anon public**. Cole em `js/config.js`. Nunca use a chave `service_role` no site.
+5. **Authentication** > **Sign In / Providers** > **Email**: deixe ligado e **desligue "Confirm email"**. Salve. (A aprovação do administrador faz o papel da confirmação.)
+6. **Authentication** > **URL Configuration**: em *Redirect URLs* adicione `http://127.0.0.1:5500/**` (testes no seu computador).
 
-## 2. Criar o projeto no Supabase
-1. supabase.com > **New project** (nome: `portal-campanhas`, defina e guarde a senha do banco, região **South America (São Paulo)**).
-2. Menu **SQL Editor > New query**, cole todo o conteúdo de `supabase/schema.sql` e clique **Run**.
-3. Menu **Project Settings > API**: copie **Project URL** e a chave **anon public**.
-4. Cole os dois valores em `js/config.js`. (Nunca use a `service_role` no site.)
-
-## 3. Configurar o login (Supabase)
-- **Authentication > Providers > Email**: deixe ligado. Recomendo manter "Confirm email" ligado.
-- **Authentication > URL Configuration**: em *Site URL* coloque o endereço final do site (passo 5). Em *Redirect URLs* adicione também `http://127.0.0.1:5500/**` para testes locais.
-- O e-mail padrão do Supabase tem limite baixo de envios. Para produção, configure SMTP próprio em *Authentication > SMTP Settings* (ex.: Resend, Brevo).
-
-## 4. Testar
-1. Abra `cadastro.html`, cadastre-se, confirme o e-mail e entre.
-2. Torne-se administrador: no SQL Editor rode (com seu e-mail):
+## 2. Testar no seu computador
+1. No VS Code, instale a extensão **Live Server**, abra a pasta `novo-portal` e clique em **Go Live** (canto inferior direito).
+2. Abra `cadastro.html` e crie a **sua** conta de balconista.
+3. Torne-se administrador: no SQL Editor rode (troque pelo seu e-mail):
    `insert into public.admins (user_id) select id from auth.users where email = 'SEU-EMAIL';`
-3. Para aprovar um balconista por enquanto: **Table Editor > balconistas** e mude a coluna `status` para `aprovado`. (Próxima etapa: painel de aprovação dentro do site.)
+4. Entre em `entrar.html`. Na sua área aparece o botão **Painel do administrador**. No painel, aprove o seu próprio cadastro.
 
-## 5. Publicar no GitHub Pages
-1. Na pasta, no terminal do VS Code: `git init`, `git add .`, `git commit -m "portal"`.
-2. Crie um repositório no GitHub e rode os comandos que ele mostra (`git remote add origin ...` e `git push -u origin main`).
-3. No repositório: **Settings > Pages > Source: Deploy from a branch > main / (root)**.
-4. O endereço será `https://SEU-USUARIO.github.io/NOME-DO-REPO/`. Volte ao passo 3 e atualize *Site URL*.
+## 3. Rotina do dia a dia
 
-## LGPD (importante)
-Você coleta CPF e CNPJ. O formulário já pede aceite do termo; revise o texto do Termo de Adesão para citar o uso dos dados, e restrinja o acesso ao painel apenas a admins.
+### Aprovar cadastros
+Painel > **Cadastros** > escolha Balconistas ou Lojas > **Aprovar** / **Recusar**.
+Se aparecer **⚠ Nome diferente do ganhador**, alguém pode ter se cadastrado com o CPF/CNPJ de outra pessoa: confira antes de aprovar. **Excluir** apaga a conta e libera o CPF/CNPJ.
+
+### Subir os ganhadores de um sorteio
+1. Na planilha do sistema, deixe **só as linhas dos ganhadores** e acrescente as colunas **POSIÇÃO**, **Nº DA SORTE** e **PRÊMIO** (copiando do resultado do sorteador). Ex.: PRÊMIO = `R$ 200` ou `Kit Principia`.
+2. Painel > **Ganhadores** > escolha o **Tipo** (Equipes = ganhador por CPF; Lojas = ganhador por CNPJ), a **Campanha**, a **Data do sorteio** e o **Arquivo** (.xlsx, .xls ou .csv).
+3. Confira a prévia. Linhas com problema aparecem em vermelho e **não** são salvas.
+4. Clique **Salvar**. Errou? Em *Envios já feitos*, clique **Apagar envio** e suba de novo.
+5. **Não guarde planilhas de ganhadores dentro da pasta do projeto** (o código fica público no GitHub).
+
+### Loja esqueceu a senha
+No SQL Editor rode (troque a senha e os 14 números do CNPJ) e envie a nova senha à loja por WhatsApp:
+`update auth.users set encrypted_password = crypt('NOVA-SENHA', gen_salt('bf')) where email = '00000000000000@lojas.campanhascoper.com.br';`
+
+### Adicionar campanha na vitrine
+Edite `js/campanhas.js` (copie uma linha e troque nome, tipo, período, imagem e link) e publique (passo 4.4).
+
+### O projeto "dormiu"
+O Supabase grátis pausa após ~1 semana sem nenhum acesso. Entre em supabase.com, abra o projeto e clique **Restore/Resume**. Nada é perdido.
+
+## 4. Publicar no GitHub Pages (grátis)
+1. Crie uma conta em github.com (se ainda não tiver) e um repositório **público** chamado `portal-campanhas` (sem README).
+2. No terminal do VS Code, dentro da pasta `novo-portal`, rode os comandos que o GitHub mostra em *“…or push an existing repository”*:
+   `git remote add origin https://github.com/SEU-USUARIO/portal-campanhas.git` e `git push -u origin main`
+3. No repositório: **Settings > Pages > Source: Deploy from a branch > main / (root) > Save**. Em ~1 minuto o site fica em `https://SEU-USUARIO.github.io/portal-campanhas/`.
+4. Para publicar mudanças depois: `git add -A`, `git commit -m "o que mudou"`, `git push`.
+5. No Supabase > **Authentication > URL Configuration**: *Site URL* = endereço do site; em *Redirect URLs* adicione `https://SEU-USUARIO.github.io/portal-campanhas/**`.
+
+## LGPD
+O portal guarda CPF, CNPJ, WhatsApp e prêmios. Revise o Termo de Adesão para citar o uso dos dados nos sorteios e na divulgação dos prêmios. Só administradores veem CPF completo.
