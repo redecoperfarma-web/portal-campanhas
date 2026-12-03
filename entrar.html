@@ -62,6 +62,8 @@
     $('msg').className = 'msg';
   }));
 
+  if (location.hash === '#loja') document.querySelector('[data-aba="loja"]').click();
+
   $('form').addEventListener('submit', async e => {
     e.preventDefault();
     const loja = aba === 'loja';
