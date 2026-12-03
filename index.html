@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261203g">
+  <link rel="stylesheet" href="css/style.css?v=20261203h">
 </head>
 <body>
 
@@ -140,19 +140,22 @@
     <div class="trilha" id="trilha"></div>
   </div>
 
-  <!-- COMO FUNCIONA -->
+  <!-- CADASTRO -->
   <section class="bento" id="como">
     <div class="container">
       <div class="centro">
-        <span class="chip rev">Para o balconista</span>
-        <h2 class="titulo rev">Participe em <span class="serif">três passos</span></h2>
+        <span class="chip rev">Cadastre-se</span>
+        <h2 class="chamada rev">Um único cadastro para participar das campanhas atuais e futuras da Rede e acompanhar os sorteios.</h2>
       </div>
       <div class="grade">
         <div class="bl escuro rev">
-          <div class="toggle">Avisos de campanha <b id="tg"></b></div>
+          <div class="bl-topo">
+            <span class="icone-bl"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="19" r="11"/><path d="M12 56c0-12 9-20 20-20s20 8 20 20"/><path d="M25 37.5l7 8 7-8"/><rect x="38" y="47" width="8" height="5" rx="1.5"/></svg></span>
+            <div class="toggle">Avisos de campanha <b id="tg"></b></div>
+          </div>
           <div>
             <h3 id="passo-t">Cadastre-se</h3>
-            <p id="passo-d">Preencha seus dados e os da sua loja. Leva menos de 2 minutos.</p>
+            <p id="passo-d">Preencha seus dados. Leva menos de 2 minutos.</p>
             <div class="passos" id="passos">
               <button class="on" data-i="0"><span>1</span>Cadastre-se</button>
               <button data-i="1"><span>2</span>Aguarde a aprovação</button>
@@ -162,17 +165,9 @@
           <a class="btn btn-amarelo" href="cadastro.html" style="justify-content:center">Quero me cadastrar <span class="seta">→</span></a>
         </div>
         <div class="bl foto rev" style="--d:.12s">
-          <span class="selo">Feito para você</span>
-          <div class="emoji">🏆</div>
-          <a class="btn btn-branco" href="entrar.html">Área do balconista <span class="seta">→</span></a>
-          <a class="btn btn-branco" href="entrar.html#loja" style="margin-top:10px">Área da loja <span class="seta">→</span></a>
-        </div>
-        <div class="bl claro rev" style="--d:.24s">
-          <div class="grande"><span data-conta id="n-camp2">0</span><span class="serif" style="color:var(--azul)">+</span></div>
-          <p class="sub">Campanhas e materiais de apoio sempre atualizados, com os parceiros da indústria.</p>
-          <div class="barra"><div><span>Lojas</span><span id="pl"></span></div><div class="trilho"><i data-w="0" id="bl"></i></div></div>
-          <div class="barra"><div><span>Equipes</span><span id="pe"></span></div><div class="trilho"><i data-w="0" id="be"></i></div></div>
-          <div class="barra"><div><span>Parceiros</span><span>4</span></div><div class="trilho"><i data-w="100"></i></div></div>
+          <span class="selo">Associados</span>
+          <span class="icone-loja"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 28v28h42V28"/><path d="M8 24l5-14h38l5 14a8 7 0 0 1-16 0 8 7 0 0 1-16 0 8 7 0 0 1-16 0z"/><path d="M18 56V40h11v16"/><path d="M41 38v10M36 43h10"/><path d="M6 56h52"/></svg></span>
+          <a class="btn btn-branco" href="entrar.html#loja">Área da loja <span class="seta">→</span></a>
         </div>
       </div>
     </div>
@@ -212,8 +207,8 @@
 </footer>
 <button class="voltar" id="voltar" aria-label="Voltar ao topo">↑</button>
 
-<script src="js/campanhas.js?v=20261203g"></script>
-<script src="js/mascote.js?v=20261203g"></script>
-<script src="js/main.js?v=20261203g"></script>
+<script src="js/campanhas.js?v=20261203h"></script>
+<script src="js/mascote.js?v=20261203h"></script>
+<script src="js/main.js?v=20261203h"></script>
 </body>
 </html>

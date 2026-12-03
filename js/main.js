@@ -27,34 +27,13 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .15 });
   $$('.rev').forEach(el => io.observe(el));
 
-  /* ---------- Contadores e barras ---------- */
-  const lojas = C.filter(c => c.tipo === 'Lojas').length, equipes = C.filter(c => c.tipo === 'Equipes').length;
-  $('#n-camp2').textContent = C.length;
+  /* ---------- Lista de parceiros ---------- */
   const PARCEIROS = [
     ['Verão Premiado', 'https://static.tildacdn.ink/tild6233-6531-4133-a330-363835666337/2Logo_-_Vero_Premiad.png'],
     ['AF', 'https://static.tildacdn.ink/tild3563-3362-4765-a564-323731633035/1730234889_af_logo_h.webp'],
     ['Eurofarma', 'https://static.tildacdn.ink/tild6363-3863-4864-a431-346531633035/Eurofarma_logo.png'],
     ['Principia', 'https://static.tildacdn.ink/tild6561-3133-4564-b933-376263613232/principia.webp']
   ];
-  $('#pl').textContent = lojas; $('#pe').textContent = equipes;
-  $('#bl').dataset.w = Math.round(lojas / C.length * 100); $('#be').dataset.w = Math.round(equipes / C.length * 100);
-
-  function contar(el) {
-    const fim = +el.textContent; if (reduz || !fim) return;
-    const t0 = performance.now(), dur = 1400;
-    (function passo(t) {
-      const p = Math.min((t - t0) / dur, 1);
-      el.textContent = Math.round(fim * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(passo);
-    })(t0);
-  }
-  const io2 = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    $$('[data-conta]', e.target).forEach(contar);
-    $$('.trilho i', e.target).forEach(i => i.style.width = i.dataset.w + '%');
-    io2.unobserve(e.target);
-  }), { threshold: .3 });
-  $$('.bento').forEach(s => io2.observe(s));
 
   /* ---------- Hero: parallax e card em destaque ---------- */
   const hero = $('#hero');
@@ -167,7 +146,7 @@
 
   /* ---------- Passo a passo ---------- */
   const PASSOS = [
-    ['Cadastre-se', 'Preencha seus dados e os da sua loja. Leva menos de 2 minutos.'],
+    ['Cadastre-se', 'Preencha seus dados. Leva menos de 2 minutos.'],
     ['Aguarde a aprovação', 'Nossa equipe confere seu cadastro e libera o seu acesso.'],
     ['Acompanhe e participe', 'Veja sua situação na área do balconista e participe das campanhas da sua equipe.']
   ];
