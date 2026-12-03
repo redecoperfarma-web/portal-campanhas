@@ -61,21 +61,54 @@
   <!-- MISSÃO -->
   <section class="missao">
     <div class="container">
-      <div class="colagem rev">
-        <div class="f f1">🏪</div>
-        <div class="f f2">🏆</div>
-        <div class="f f3">Rede unida,<br>resultados maiores</div>
-      </div>
-      <div class="rev" style="--d:.15s">
-        <span class="chip">Nossa proposta</span>
+      <div class="missao-conteudo rev">
         <h2 class="titulo">Campanhas pensadas para quem <span class="serif">vende de verdade.</span></h2>
-        <p class="sub">Uma central interativa para comunicar todas as campanhas de vendas, com iniciativas comerciais desenvolvidas junto aos parceiros da indústria. Informação clara, no seu celular, a qualquer hora.</p>
-        <div class="icones">
-          <div class="ico"><i>🏪</i>Membros da rede</div>
-          <div class="ico"><i>🤝</i>Parceiros da indústria</div>
-          <div class="ico"><i>📋</i>Associados</div>
-          <div class="ico"><i>🎁</i>Premiações</div>
+        <p class="sub">Uma central interativa para comunicar todas as campanhas de vendas da Rede.</p>
+        <div class="abas-ico" id="abas-ico" role="tablist" aria-label="Nossa proposta">
+          <button type="button" role="tab" id="aba-rede" aria-controls="pn-rede" aria-selected="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg></i>Membros da rede</button>
+          <button type="button" role="tab" id="aba-parceiros" aria-controls="pn-parceiros" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/></svg></i>Parceiros da indústria</button>
+          <button type="button" role="tab" id="aba-associados" aria-controls="pn-associados" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.9 3.1-6 7-6 1.3 0 2.5.2 3.5.7"/><path d="M14.5 18l2.2 2.2L21 16"/></svg></i>Associados</button>
+          <button type="button" role="tab" id="aba-premios" aria-controls="pn-premios" aria-selected="false" tabindex="-1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/><path d="M12 6.5l.8 1.6 1.7.25-1.25 1.2.3 1.75-1.55-.85-1.55.85.3-1.75-1.25-1.2 1.7-.25z"/></svg></i>Premiações</button>
         </div>
+        <div class="painel-aba" role="tabpanel" id="pn-rede" aria-labelledby="aba-rede">
+          <svg class="marca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg>
+          <div>
+            <h3>Sua loja na campanha</h3>
+            <p>Todas as campanhas de vendas da Rede em um só lugar, para a loja acompanhar e participar.</p>
+            <a class="btn btn-navy btn-sm" href="cadastro.html#loja">Cadastrar loja</a>
+          </div>
+          <p class="extra">Rede unida, resultados maiores. Informação clara, no seu celular, a qualquer hora: períodos, regulamentos, manuais e materiais de apoio.</p>
+        </div>
+        <div class="painel-aba" role="tabpanel" id="pn-parceiros" aria-labelledby="aba-parceiros" hidden>
+          <svg class="marca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/></svg>
+          <div>
+            <h3>Ações feitas em conjunto</h3>
+            <p>Iniciativas comerciais desenvolvidas junto aos parceiros da indústria.</p>
+            <a class="btn btn-navy btn-sm" href="#parceiros">Ver parceiros</a>
+          </div>
+          <p class="extra">Cada campanha ativa fica disponível no portal, com o material de apoio para a equipe entender a ação.</p>
+        </div>
+        <div class="painel-aba" role="tabpanel" id="pn-associados" aria-labelledby="aba-associados" hidden>
+          <svg class="marca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.9 3.1-6 7-6 1.3 0 2.5.2 3.5.7"/><path d="M14.5 18l2.2 2.2L21 16"/></svg>
+          <div>
+            <h3>Cadastro com aprovação</h3>
+            <p>Preencha seus dados e os da sua loja. Nossa equipe confere o cadastro e libera o acesso.</p>
+            <a class="btn btn-navy btn-sm" href="cadastro.html">Quero me cadastrar</a>
+          </div>
+          <p class="extra">Depois de aprovado, você entra na sua área e acompanha sua situação e as campanhas da sua equipe.</p>
+        </div>
+        <div class="painel-aba" role="tabpanel" id="pn-premios" aria-labelledby="aba-premios" hidden>
+          <svg class="marca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/><path d="M12 6.5l.8 1.6 1.7.25-1.25 1.2.3 1.75-1.55-.85-1.55.85.3-1.75-1.25-1.2 1.7-.25z"/></svg>
+          <div>
+            <h3>Prêmios para loja e equipe</h3>
+            <p>Campanhas com ações de premiação para lojas e para equipes de balcão.</p>
+            <a class="btn btn-navy btn-sm" href="#campanhas">Ver campanhas</a>
+          </div>
+          <p class="extra">Na área do balconista fica o histórico dos seus prêmios. Antes de participar, confira o regulamento de cada campanha.</p>
+        </div>
+      </div>
+      <div class="missao-foto">
+        <img src="img/balcao.jpg" alt="Atendente com o uniforme da Coperfarma apontando para as informações das campanhas">
       </div>
     </div>
   </section>

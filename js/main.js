@@ -83,6 +83,23 @@
     pintar(); setInterval(pintar, 4500);
   }
 
+  /* ---------- Nossa proposta: abas ---------- */
+  const abas = $('#abas-ico'), botoes = $$('button', abas);
+  function abrirAba(b) {
+    botoes.forEach(x => {
+      const on = x === b;
+      x.setAttribute('aria-selected', on);
+      x.tabIndex = on ? 0 : -1;
+      $('#' + x.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  abas.onclick = e => { const b = e.target.closest('button'); if (b) abrirAba(b); };
+  abas.onkeydown = e => {
+    const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!passo) return;
+    const b = botoes[(botoes.indexOf(document.activeElement) + passo + botoes.length) % botoes.length];
+    b.focus(); abrirAba(b);
+  };
+
   /* ---------- Parceiros (marquee) ---------- */
   const logos = PARCEIROS.map(([n, s]) => `<img src="${s}" alt="${n}" loading="lazy">`).join('');
   $('#trilha').innerHTML = logos.repeat(6);
