@@ -9,21 +9,21 @@ nova-senha.html     tela aberta pelo link de "esqueci minha senha"
 area.html           área do participante (situação + Meus prêmios)
 admin.html          painel do administrador (Cadastros / Ganhadores)
 css/style.css       visual
-js/campanhas.js     lista de campanhas da vitrine (edite para adicionar/remover)
+js/campanhas.js     busca no banco as campanhas da vitrine
 js/main.js          animações da página inicial
 js/config.js        endereço e chave pública do Supabase
 js/util.js          validação de CPF/CNPJ, formatos, valores
 js/planilha.js      leitura da lista de ganhadores
 js/auth.js          conexão com o Supabase
 js/admin.js         funcionamento do painel
-supabase/01-base.sql, 02-lojas.sql, 03-premios.sql   banco de dados (rodar nessa ordem, uma vez)
+supabase/01-base.sql … 04-campanhas.sql          banco de dados (rodar nessa ordem, uma vez)
 tests/              testes automáticos (rodar com: npm test)
 ```
 
 ## 1. Criar o projeto no Supabase (uma vez)
 1. Entre em supabase.com > **New project**. Nome: `portal-campanhas`. Crie e **guarde** a senha do banco. Região: **South America (São Paulo)**.
 2. Menu lateral **SQL Editor** > **New query**. Abra `supabase/01-base.sql` no VS Code, copie tudo, cole e clique **Run**. Deve aparecer *Success*.
-3. Repita com `supabase/02-lojas.sql` e depois com `supabase/03-premios.sql` (nessa ordem).
+3. Repita com `supabase/02-lojas.sql`, `supabase/03-premios.sql` e `supabase/04-campanhas.sql` (nessa ordem).
 4. **Project Settings** (engrenagem) > **API** (ou *Data API*): copie **Project URL** e a chave **anon public**. Cole em `js/config.js`. Nunca use a chave `service_role` no site.
 5. **Authentication** > **Sign In / Providers** > **Email**: deixe ligado e **desligue "Confirm email"**. Salve. (A aprovação do administrador faz o papel da confirmação.)
 6. **Authentication** > **URL Configuration**: em *Redirect URLs* adicione `http://127.0.0.1:5500/**` (testes no seu computador).
@@ -53,7 +53,7 @@ No SQL Editor rode (troque a senha e os 14 números do CNPJ) e envie a nova senh
 `update auth.users set encrypted_password = crypt('NOVA-SENHA', gen_salt('bf')) where email = '00000000000000@lojas.campanhascoper.com.br';`
 
 ### Adicionar campanha na vitrine
-Edite `js/campanhas.js` (copie uma linha e troque nome, tipo, período, imagem e link) e publique (passo 4.4).
+Painel do administrador › aba **Campanhas**: preencha nome, tipo, período, link do Drive e imagem (**600 × 880 px**, até 1 MB) e clique em **Adicionar campanha**. Use **Editar** e **Excluir** na lista. Não precisa publicar o site de novo. (Requer o `supabase/04-campanhas.sql` rodado uma vez.)
 
 ### O projeto "dormiu"
 O Supabase grátis pausa após ~1 semana sem nenhum acesso. Entre em supabase.com, abra o projeto e clique **Restore/Resume**. Nada é perdido.

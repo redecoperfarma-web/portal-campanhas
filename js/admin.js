@@ -1,5 +1,5 @@
-// Painel do administrador: aprovar cadastros e subir listas de ganhadores.
-// Depende de: supabase-js, xlsx (SheetJS), config.js, util.js, planilha.js, auth.js, campanhas.js
+// Painel do administrador: aprovar cadastros, subir listas de ganhadores e gerenciar as campanhas da página inicial.
+// Depende de: supabase-js, xlsx (SheetJS), config.js, util.js, planilha.js, auth.js
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const aviso = (tipo, texto) => { mostrar($('msg'), tipo, texto); scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -20,6 +20,7 @@ async function iniciarAdmin() {
     document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x === b));
     $('aba-cadastros').hidden = b.dataset.aba !== 'cadastros';
     $('aba-ganhadores').hidden = b.dataset.aba !== 'ganhadores';
+    $('aba-campanhas').hidden = b.dataset.aba !== 'campanhas';
     $('msg').className = 'msg';
   }));
 
@@ -27,16 +28,22 @@ async function iniciarAdmin() {
   $('c-status').addEventListener('change', recarregarCadastros);
   $('c-tabela').addEventListener('click', acaoCadastro);
 
-  const nomes = [...new Set((window.CAMPANHAS || []).map(c => c.nome))];
-  $('lista-campanhas').innerHTML = nomes.map(n => `<option value="${esc(n)}">`).join('');
   $('g-arquivo').addEventListener('change', escolherArquivo);
   $('g-tipo').addEventListener('change', atualizarPrevia);
   ['g-campanha', 'g-data'].forEach(id => $(id).addEventListener('input', atualizarBotaoSalvar));
   $('g-salvar').addEventListener('click', salvar);
   $('g-envios').addEventListener('click', apagarEnvio);
 
+  $('k-form').addEventListener('submit', salvarCampanha);
+  $('k-imagem').addEventListener('change', escolherImagem);
+  ['k-nome', 'k-tipo', 'k-periodo'].forEach(id => $(id).addEventListener('input', previaCampanha));
+  $('k-cancelar').addEventListener('click', limparFormCampanha);
+  $('k-lista').addEventListener('click', acaoCampanha);
+
   recarregarCadastros();
   carregarEnvios();
+  imagemDaPrevia(null);
+  carregarCampanhasAdmin();
 }
 
 // ------------------------------------------------------------ CADASTROS
@@ -65,7 +72,7 @@ async function carregarCadastros(tipo, status) {
   const botoes = c => `
     ${c.status !== 'aprovado' ? `<button class="mini ok" data-acao="aprovado" data-id="${c.id}">Aprovar</button>` : ''}
     ${c.status !== 'recusado' ? `<button class="mini" data-acao="recusado" data-id="${c.id}">Recusar</button>` : ''}
-    <button class="mini perigo" data-acao="excluir" data-id="${c.id}" data-nome="${esc(c[campoNome])}">Excluir</button>`;
+    <button class="mini perigo" data-acao="excluir" data-id="${esc(c.id)}" data-nome="${esc(c[campoNome])}">Excluir</button>`;
   const alerta = c => { const n = conflito(c); return n ? `<div class="aviso">⚠ Nome diferente do ganhador: ${esc(n)}</div>` : ''; };
   const selo = s => `<span class="selo-status ${s}">${s}</span>`;
   const data = s => fmtData(s);
@@ -183,6 +190,145 @@ async function apagarEnvio(e) {
   if (error) return aviso('erro', 'Não foi possível apagar: ' + error.message);
   aviso('ok', 'Envio apagado.');
   carregarEnvios();
+}
+
+// ------------------------------------------------------------ CAMPANHAS
+let campanhasCache = [];   // campanhas do banco
+let editando = null;       // campanha em edição (ou null = adicionando)
+let imagemNova = null;     // arquivo escolhido e aprovado na conferência
+const BUCKET = 'campanhas';
+const IMG_PADRAO = 'linear-gradient(160deg, #041936, #0a4a8f)';
+
+async function carregarCampanhasAdmin() {
+  const { data, error } = await sb.from('campanhas').select('*').order('ordem').order('criado_em', { ascending: false });
+  if (error) return aviso('erro', 'Erro ao carregar campanhas: ' + error.message + ' (o arquivo 04-campanhas.sql já foi rodado no Supabase?)');
+  campanhasCache = data;
+  $('lista-campanhas').innerHTML = [...new Set(data.map(c => c.nome))].map(n => `<option value="${esc(n)}">`).join('');
+  if (!data.length) { $('k-lista').innerHTML = '<tr><td class="vazio">Nenhuma campanha no site.</td></tr>'; return; }
+  $('k-lista').innerHTML = `<thead><tr><th>Imagem</th><th>Campanha</th><th>Tipo</th><th>Período</th><th>Link</th><th></th></tr></thead><tbody>` +
+    data.map(c => `<tr class="${editando?.id === c.id ? 'k-editando' : ''}"><td><img class="k-thumb" src="${esc(c.imagem_url)}" alt="" loading="lazy"></td>
+      <td><b>${esc(c.nome)}</b></td><td>${esc(c.tipo)}</td><td>${esc(c.periodo)}</td>
+      <td><a class="k-lista-link" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link)}</a></td>
+      <td class="acoes"><button class="mini" data-acao="editar" data-id="${esc(c.id)}">Editar</button>
+        <button class="mini perigo" data-acao="excluir" data-id="${esc(c.id)}">Excluir</button></td></tr>`).join('') + '</tbody>';
+}
+
+function previaCampanha() {
+  $('kp-nome').textContent = $('k-nome').value.trim() || 'Nome da campanha';
+  $('kp-tipo').textContent = $('k-tipo').value || 'Tipo';
+  $('kp-periodo').textContent = $('k-periodo').value.trim() || 'Período';
+}
+
+const imagemDaPrevia = src => { $('k-previa').style.backgroundImage = src ? `url("${src}")` : IMG_PADRAO; };
+
+function medirImagem(file) {
+  return new Promise((ok, falha) => {
+    const img = new Image(), src = URL.createObjectURL(file);
+    img.onload = () => ok({ largura: img.naturalWidth, altura: img.naturalHeight, src });
+    img.onerror = () => falha(new Error('não é imagem'));
+    img.src = src;
+  });
+}
+
+async function escolherImagem() {
+  const file = $('k-imagem').files[0];
+  imagemNova = null;
+  $('k-img-avisos').innerHTML = '';
+  if (!file) { imagemDaPrevia(editando?.imagem_url); return; }
+  let medida;
+  try { medida = await medirImagem(file); }
+  catch { $('k-img-avisos').innerHTML = '<div class="k-erro">Não consegui abrir esse arquivo como imagem.</div>'; return; }
+  const { erros, avisos } = conferirImagem({ largura: medida.largura, altura: medida.altura, bytes: file.size, tipo: file.type });
+  imagemDaPrevia(medida.src);
+  $('k-img-avisos').innerHTML =
+    erros.map(t => `<div class="k-erro">${esc(t)}</div>`).join('') +
+    avisos.map(t => `<div class="aviso">⚠ ${esc(t)}</div>`).join('') +
+    (!erros.length && !avisos.length ? `<div class="aviso k-ok">✓ ${medida.largura} × ${medida.altura} px — tamanho certo.</div>` : '');
+  if (!erros.length) imagemNova = file;
+}
+
+function limparFormCampanha() {
+  editando = null; imagemNova = null;
+  $('k-form').reset();
+  $('k-img-avisos').innerHTML = '';
+  $('k-titulo').textContent = 'Adicionar campanha';
+  $('k-salvar').textContent = 'Adicionar campanha';
+  $('k-cancelar').hidden = true;
+  imagemDaPrevia(null); previaCampanha();
+  document.querySelectorAll('#k-lista tr.k-editando').forEach(tr => tr.classList.remove('k-editando'));
+}
+
+function editarCampanha(c) {
+  editando = c; imagemNova = null;
+  $('k-nome').value = c.nome; $('k-tipo').value = c.tipo; $('k-periodo').value = c.periodo; $('k-link').value = c.link;
+  $('k-imagem').value = '';
+  $('k-img-avisos').innerHTML = '<div class="aviso">A imagem atual será mantida. Escolha outra só se quiser trocar.</div>';
+  $('k-titulo').textContent = 'Editar campanha';
+  $('k-salvar').textContent = 'Salvar alterações';
+  $('k-cancelar').hidden = false;
+  imagemDaPrevia(c.imagem_url); previaCampanha();
+  document.querySelectorAll('#k-lista tr').forEach(tr => tr.classList.toggle('k-editando', !!tr.querySelector(`button[data-id="${esc(c.id)}"]`)));
+  $('aba-campanhas').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Apaga imagem do Storage; devolve false se não conseguiu (o arquivo ficou lá)
+async function apagarImagem(caminho) {
+  if (!caminho) return true;
+  const { data, error } = await sb.storage.from(BUCKET).remove([caminho]);
+  return !error && data?.length > 0;
+}
+const AVISO_IMG = ' (A imagem antiga não pôde ser apagada do armazenamento; isso não afeta o site.)';
+
+async function enviarImagem(file) {
+  const caminho = `${crypto.randomUUID()}.${extensaoImagem(file.type)}`;
+  const { error } = await sb.storage.from(BUCKET).upload(caminho, file, { contentType: file.type, cacheControl: '31536000' });
+  if (error) throw new Error('Erro ao enviar a imagem: ' + error.message);
+  return { imagem_caminho: caminho, imagem_url: sb.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl };
+}
+
+async function salvarCampanha(e) {
+  e.preventDefault();
+  const dados = { nome: $('k-nome').value.trim(), tipo: $('k-tipo').value, periodo: $('k-periodo').value.trim(), link: $('k-link').value.trim() };
+  const erros = campanhaValida(dados);
+  if (!editando && !imagemNova) erros.push($('k-imagem').files[0] ? 'A imagem escolhida não pode ser usada (veja o aviso em vermelho).' : 'Escolha a imagem do card.');
+  if (erros.length) return aviso('erro', erros.join(' '));
+
+  $('k-salvar').disabled = true;
+  let img = null;
+  try {
+    if (imagemNova) img = await enviarImagem(imagemNova);
+    const linha = img ? { ...dados, ...img } : dados;
+    const { error } = editando
+      ? await sb.from('campanhas').update(linha).eq('id', editando.id)
+      : await sb.from('campanhas').insert(linha);
+    if (error) throw new Error('Erro ao salvar a campanha: ' + error.message);
+    // Trocou a imagem: apaga a antiga do Storage (se era nossa)
+    const apagou = !(editando && img) || await apagarImagem(editando.imagem_caminho);
+    aviso('ok', (editando ? `Campanha "${dados.nome}" atualizada.` : `Campanha "${dados.nome}" adicionada. Ela já aparece na página inicial.`) + (apagou ? '' : AVISO_IMG));
+    limparFormCampanha();
+    carregarCampanhasAdmin();
+  } catch (err) {
+    if (img) await apagarImagem(img.imagem_caminho);   // não deixa imagem solta
+    aviso('erro', err.message);
+  } finally {
+    $('k-salvar').disabled = false;
+  }
+}
+
+async function acaoCampanha(e) {
+  const b = e.target.closest('button[data-acao]');
+  if (!b) return;
+  const c = campanhasCache.find(x => x.id === b.dataset.id);
+  if (!c) return;
+  if (b.dataset.acao === 'editar') return editarCampanha(c);
+  if (!confirm(`Excluir a campanha "${c.nome}" (${c.tipo})? Ela sai da página inicial na hora.`)) return;
+  b.disabled = true;
+  const { error } = await sb.from('campanhas').delete().eq('id', c.id);
+  if (error) { b.disabled = false; return aviso('erro', 'Não foi possível excluir: ' + error.message); }
+  const apagou = await apagarImagem(c.imagem_caminho);
+  if (editando?.id === c.id) limparFormCampanha();
+  aviso('ok', `Campanha "${c.nome}" excluída.` + (apagou ? '' : AVISO_IMG));
+  carregarCampanhasAdmin();
 }
 
 $('sair').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });

@@ -137,6 +137,7 @@ section { position: relative; padding: 100px 0; }
 .filtros button { padding: 10px 22px; border-radius: 99px; border: 1.5px solid #c9d9ea; background: transparent; font-weight: 700; font-size: .88rem; color: var(--azul); transition: .25s; }
 .filtros button:hover { border-color: var(--azul); }
 .filtros button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.palco-vazio { text-align: center; color: var(--suave); padding-top: 180px; }
 .palco { position: relative; height: 520px; margin-top: 20px; touch-action: pan-y; user-select: none; perspective: 1400px; }
 .cartao { position: absolute; left: 50%; top: 30px; width: 300px; height: 440px; margin-left: -150px; border-radius: 28px; overflow: hidden; color: #fff; cursor: pointer;
   background-size: cover; background-position: center; background-color: var(--navy); box-shadow: var(--sombra);
@@ -291,6 +292,28 @@ section { position: relative; padding: 100px 0; }
 .resumo { margin: 6px 0 12px; }
 .erros-lista { background: #fdecec; color: #a11; border-radius: 14px; padding: 12px 16px; font-size: .84rem; margin-bottom: 14px; max-height: 180px; overflow: auto; }
 #g-salvar { margin-top: 18px; }
+
+/* Admin › Campanhas */
+.k-grade { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+.k-form { display: grid; gap: 14px; }
+.k-form h2 { margin: 0; } .k-form .sub { margin: 0 0 4px; }
+.k-form label { display: grid; gap: 6px; font-weight: 700; font-size: .78rem; }
+.k-form input, .k-form select { padding: 11px 14px; border: 1.5px solid #cfdeed; border-radius: 12px; font: inherit; font-weight: 500; background: #fff; min-height: 44px; }
+.k-form input:focus-visible, .k-form select:focus-visible { outline: 3px solid var(--aqua); outline-offset: 1px; }
+.k-linha { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+.k-dica { color: var(--suave); font-size: .8rem; margin-top: -6px; }
+.k-tamanho { background: #eaf5fc; border: 1.5px dashed #9fcdea; border-radius: 14px; padding: 12px 16px; font-size: .84rem; line-height: 1.55; }
+.k-tamanho b:first-child { font-size: 1rem; color: var(--azul); }
+.k-botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.k-botoes .btn:disabled { opacity: .5; cursor: not-allowed; }
+.k-erro { background: #fdecec; color: #a11; border-radius: 12px; padding: 8px 14px; font-size: .82rem; font-weight: 700; margin-bottom: 6px; }
+.k-previa-col { position: sticky; top: 20px; display: grid; gap: 10px; justify-items: center; }
+.k-previa-rotulo { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--suave); }
+.cartao.k-previa { position: relative; left: auto; top: auto; margin: 0; cursor: default; }
+.k-thumb { width: 60px; height: 88px; object-fit: cover; border-radius: 8px; display: block; background: #e5eef7; }
+.k-lista-link { display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--azul); font-weight: 600; }
+tr.k-editando td { background: #fff8db; }
+@media (max-width: 860px) { .k-grade { grid-template-columns: 1fr; } .k-previa-col { position: static; } .k-linha { grid-template-columns: 1fr; } }
 #g-salvar:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ---------- Meus prêmios ---------- */
@@ -338,3 +361,6 @@ section { position: relative; padding: 100px 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rev { opacity: 1; transform: none; }
 }
+.k-botoes .btn-branco { border: 1.5px solid #cfdeed; }
+.aviso.k-ok { background: #e3f7ea; color: #146c36; }
+.k-grade > *, .k-form label, .k-linha > * { min-width: 0; } .k-form input, .k-form select { width: 100%; box-sizing: border-box; }

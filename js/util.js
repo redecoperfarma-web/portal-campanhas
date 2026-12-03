@@ -59,7 +59,37 @@ const nomesDiferentes = (a, b) => normalizarTexto(a) !== normalizarTexto(b);
 // '2026-09-17' -> '17/09/2026' (sem usar Date, para não mudar o dia por causa do fuso)
 const fmtData = s => String(s ?? '').slice(0, 10).split('-').reverse().join('/');
 
+// ---------- Campanhas (painel do admin) ----------
+// Imagem do card: 600 x 880 px (o card na tela tem 300 x 440; o dobro fica nítido no celular).
+const IMG_CARD = { largura: 600, altura: 880 };
+const TIPOS_IMAGEM = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const extensaoImagem = tipo => TIPOS_IMAGEM[tipo];
+
+function conferirImagem({ largura, altura, bytes, tipo }) {
+  const erros = [], avisos = [];
+  const MB = 1024 * 1024;
+  if (!TIPOS_IMAGEM[tipo]) erros.push('Formato não aceito. Use JPG, PNG ou WebP.');
+  if (bytes > 2 * MB) erros.push(`Arquivo grande demais (${(bytes / MB).toFixed(1)} MB). O máximo é 2 MB; o ideal é até 1 MB.`);
+  else if (bytes > MB) avisos.push(`Arquivo de ${(bytes / MB).toFixed(1)} MB: vai funcionar, mas o ideal é até 1 MB (a página carrega mais rápido).`);
+  const certo = IMG_CARD.largura / IMG_CARD.altura;
+  if (Math.abs(largura / altura - certo) / certo > 0.05)
+    avisos.push(`A imagem tem ${largura} × ${altura} px. O card é vertical (${IMG_CARD.largura} × ${IMG_CARD.altura} px), então parte dela vai ser cortada. Veja a prévia.`);
+  if (largura < IMG_CARD.largura)
+    avisos.push(`Largura de ${largura} px é menor que ${IMG_CARD.largura} px: a imagem pode ficar borrada no celular.`);
+  return { erros, avisos };
+}
+
+function campanhaValida({ nome, tipo, periodo, link }) {
+  const erros = [];
+  if (!String(nome ?? '').trim()) erros.push('Preencha o nome da campanha.');
+  if (!['Lojas', 'Equipes'].includes(tipo)) erros.push('Escolha o tipo: Lojas ou Equipes.');
+  if (!String(periodo ?? '').trim()) erros.push('Preencha o período (ex.: Nov/2026 a Jan/2027).');
+  if (!/^https:\/\/\S+$/i.test(String(link ?? '').trim())) erros.push('O link precisa começar com https:// (copie o link de compartilhamento do Drive).');
+  return erros;
+}
+
 if (typeof module !== 'undefined') module.exports = {
   soDigitos, documento, cpfValido, cnpjValido, fmtCpf, fmtCnpj, fmtTel, mascararCpf,
-  emailLoja, lerValor, totalEmDinheiro, fmtReais, normalizarTexto, nomesDiferentes, fmtData
+  emailLoja, lerValor, totalEmDinheiro, fmtReais, normalizarTexto, nomesDiferentes, fmtData,
+  IMG_CARD, extensaoImagem, conferirImagem, campanhaValida
 };

@@ -3,7 +3,10 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const C = window.CAMPANHAS || [];
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Só aceita https:// e codifica caracteres que quebrariam o url(...) do CSS
+  const url = u => /^https:\/\//i.test(u) ? u.replace(/[\s"'()\\]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')) : '#';
+  let C = [];
 
   /* ---------- Menu ---------- */
   const nav = $('#nav'), voltar = $('#voltar');
@@ -50,11 +53,12 @@
       el.addEventListener('mouseleave', () => { el.style.transform = ''; el.style.animation = ''; });
     });
   }
-  if (C.length) {
+  function destaque() {
+    if (!C.length) return;
     let k = 0;
     const pintar = () => {
       const c = C[k];
-      $('#dest-img').style.backgroundImage = `url('${c.img}')`;
+      $('#dest-img').style.backgroundImage = `url("${url(c.img)}")`;
       $('#dest-nome').textContent = c.nome; $('#dest-per').textContent = c.tipo + ' · ' + c.periodo;
       k = (k + 1) % C.length;
     };
@@ -84,19 +88,19 @@
 
   /* ---------- Carrossel ---------- */
   const palco = $('#palco'), pontos = $('#pontos');
-  let filtro = 'Todas', lista = [], cur = 0, pausa = false;
+  let filtro = 'Todas', lista = [], cur = 0, pausa = false, palcoMsg = 'Carregando campanhas…';
 
   function montar() {
     lista = C.filter(c => filtro === 'Todas' || c.tipo === filtro);
-    cur = Math.min(Math.floor(lista.length / 2), lista.length - 1);
-    palco.innerHTML = lista.map((c, i) => `
-      <div class="cartao" data-i="${i}" style="background-image:url('${c.img}')">
+    cur = Math.max(0, Math.min(Math.floor(lista.length / 2), lista.length - 1));
+    palco.innerHTML = lista.length ? lista.map((c, i) => `
+      <div class="cartao" data-i="${i}" style="background-image:url('${esc(url(c.img))}')">
         <div class="info">
-          <span class="tipo">${c.tipo}</span>
-          <h3>${c.nome}</h3><p>${c.periodo}</p>
-          <a class="explorar" href="${c.link}" target="_blank" rel="noopener">Explorar</a>
+          <span class="tipo">${esc(c.tipo)}</span>
+          <h3>${esc(c.nome)}</h3><p>${esc(c.periodo)}</p>
+          <a class="explorar" href="${esc(url(c.link))}" target="_blank" rel="noopener">Explorar</a>
         </div>
-      </div>`).join('');
+      </div>`).join('') : `<p class="palco-vazio">${esc(palcoMsg)}</p>`;
     pontos.innerHTML = lista.map((_, i) => `<i data-i="${i}"></i>`).join('');
     pos();
   }
@@ -112,7 +116,7 @@
     });
     $$('i', pontos).forEach((p, i) => p.classList.toggle('on', i === cur));
   }
-  const ir = i => { cur = (i + lista.length) % lista.length; pos(); };
+  const ir = i => { if (!lista.length) return; cur = (i + lista.length) % lista.length; pos(); };
   $('#prev').onclick = () => ir(cur - 1);
   $('#next').onclick = () => ir(cur + 1);
   pontos.onclick = e => { if (e.target.dataset.i) ir(+e.target.dataset.i); };
@@ -142,6 +146,10 @@
   palco.addEventListener('mouseleave', () => pausa = false);
   addEventListener('resize', pos);
   montar();
+  window.carregarCampanhas()
+    .then(l => { C = l; palcoMsg = 'Nenhuma campanha ativa no momento.'; })
+    .catch(() => { palcoMsg = 'Não foi possível carregar as campanhas agora. Atualize a página em instantes.'; })
+    .finally(() => { montar(); destaque(); });
   if (!reduz) setInterval(() => { if (!pausa && !document.hidden) ir(cur + 1); }, 5000);
 
   /* ---------- Passo a passo ---------- */

@@ -6,7 +6,7 @@
   <title>Painel do administrador — Campanhas Coper</title>
   <meta name="robots" content="noindex">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261203h">
+  <link rel="stylesheet" href="css/style.css?v=20261203i">
 </head>
 <body class="admin">
 <header class="admin-topo">
@@ -19,6 +19,7 @@
   <div class="abas" id="abas">
     <button type="button" class="on" data-aba="cadastros">Cadastros</button>
     <button type="button" data-aba="ganhadores">Ganhadores</button>
+    <button type="button" data-aba="campanhas">Campanhas</button>
   </div>
   <div id="msg" class="msg"></div>
 
@@ -55,15 +56,59 @@
     <h2 style="margin-top:42px">Envios já feitos</h2>
     <div class="tabela-rolagem"><table class="tabela" id="g-envios"></table></div>
   </section>
+  <!-- ===================== CAMPANHAS ===================== -->
+  <section id="aba-campanhas" class="painel" hidden>
+    <div class="k-grade">
+      <form id="k-form" class="k-form" novalidate>
+        <h2 id="k-titulo">Adicionar campanha</h2>
+        <p class="sub">A campanha aparece na página inicial assim que você salvar.</p>
+        <label>Nome da campanha <input id="k-nome" maxlength="40" placeholder="Ex.: PRINCIPIA"></label>
+        <div class="k-linha">
+          <label>Tipo
+            <select id="k-tipo"><option value="">Escolha…</option><option value="Equipes">Equipes</option><option value="Lojas">Lojas</option></select>
+          </label>
+          <label>Período <input id="k-periodo" maxlength="40" placeholder="Ex.: Nov/2026 a Jan/2027"></label>
+        </div>
+        <label>Link do manual (Google Drive ou site da campanha)
+          <input id="k-link" type="url" inputmode="url" placeholder="https://drive.google.com/...">
+        </label>
+        <small class="k-dica">No Drive: botão <b>Compartilhar</b> › Acesso geral: <b>"Qualquer pessoa com o link"</b> › <b>Copiar link</b>. Sem isso, o pessoal não consegue abrir.</small>
+        <label>Imagem do card <input id="k-imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="k-tamanho">
+          <b>Tamanho certo: 600 × 880 px</b> (vertical, em pé)<br>
+          JPG, PNG ou WebP · até 1 MB (máximo 2 MB).<br>
+          Deixe o logo e o principal na <b>metade de cima</b>: a parte de baixo fica coberta pelo nome e pelo botão "Explorar".
+        </div>
+        <div id="k-img-avisos"></div>
+        <div class="k-botoes">
+          <button class="btn btn-navy" id="k-salvar" type="submit">Adicionar campanha</button>
+          <button class="btn btn-branco" id="k-cancelar" type="button" hidden>Cancelar edição</button>
+        </div>
+      </form>
+      <div class="k-previa-col">
+        <span class="k-previa-rotulo">Prévia do card na página</span>
+        <div class="cartao ativo k-previa" id="k-previa">
+          <div class="info">
+            <span class="tipo" id="kp-tipo">Tipo</span>
+            <h3 id="kp-nome">Nome da campanha</h3><p id="kp-periodo">Período</p>
+            <span class="explorar">Explorar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:42px">Campanhas no site</h2>
+    <p class="sub">Aparecem nesta ordem no carrossel (as mais novas primeiro).</p>
+    <div class="tabela-rolagem"><table class="tabela" id="k-lista"></table></div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="js/config.js?v=20261203h"></script>
-<script src="js/util.js?v=20261203h"></script>
-<script src="js/planilha.js?v=20261203h"></script>
-<script src="js/auth.js?v=20261203h"></script>
-<script src="js/campanhas.js?v=20261203h"></script>
-<script src="js/admin.js?v=20261203h"></script>
+<script src="js/config.js?v=20261203i"></script>
+<script src="js/util.js?v=20261203i"></script>
+<script src="js/planilha.js?v=20261203i"></script>
+<script src="js/auth.js?v=20261203i"></script>
+<script src="js/admin.js?v=20261203i"></script>
 </body>
 </html>
