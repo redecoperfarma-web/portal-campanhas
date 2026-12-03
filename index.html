@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261203e">
+  <link rel="stylesheet" href="css/style.css?v=20261203f">
 </head>
 <body>
 
@@ -31,30 +31,35 @@
   <!-- HERO -->
   <section class="hero" id="hero">
     <div class="blob b1" data-p="30"></div><div class="blob b2" data-p="-40"></div>
-    <div class="sol" data-p="20"></div>
     <div class="container">
       <div>
         <span class="eyebrow">Rede Coperfarma · Campanhas de vendas</span>
         <h1>Mais que vender,<br>é ganhar <span class="serif">prêmios</span> de verdade.</h1>
         <p class="lead">Todas as campanhas da Rede em um só lugar. Acompanhe, participe e não perca nenhuma ação de premiação para sua loja e sua equipe.</p>
         <div class="acoes">
-          <a class="btn btn-aqua" href="#campanhas">Explorar campanhas <span class="seta">→</span></a>
-          <a class="btn btn-vidro" href="entrar.html">Sou balconista</a>
-          <a class="btn btn-vidro" href="entrar.html#loja">Sou loja</a>
+          <a class="btn btn-aqua" href="#campanhas" data-mascote="explorar">Explorar campanhas <span class="seta">→</span></a>
+          <a class="btn btn-vidro" href="entrar.html" data-mascote="balconista">Sou balconista</a>
+          <a class="btn btn-vidro" href="entrar.html#loja" data-mascote="loja">Sou loja</a>
         </div>
-        <div class="prova"><div class="avatares"><span>💊</span><span>🏆</span><span>🎁</span></div><span>Lojas, equipes e parceiros da indústria<br>no mesmo portal.</span></div>
+        <div class="prova"><div class="avatares"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg></span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.4c2.1.7 3.5 2.7 3.5 5.6"/></svg></span><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/><path d="M12 6.5l.8 1.6 1.7.25-1.25 1.2.3 1.75-1.55-.85-1.55.85.3-1.75-1.25-1.2 1.7-.25z"/></svg></span></div><span>Lojas, equipes e parceiros da indústria<br>no mesmo portal.</span></div>
       </div>
-      <a class="destaque" id="destaque" href="#campanhas" data-tilt>
-        <div class="img" id="dest-img"><span class="tag" id="dest-tag">Em destaque</span></div>
-        <span class="go">→</span>
-        <h3 id="dest-nome">Campanha</h3><small id="dest-per"></small>
-      </a>
-      <span class="rabisco r1">próxima campanha</span>
-      <span class="rabisco r2">juntos, mais longe</span>
+      <div class="hero-arte">
+        <button class="mascote" id="mascote" type="button" aria-label="Mascote Coperfarma: clique para ele aplaudir">
+          <img class="pose on" alt="" src="img/mascote/apontando.webp" width="785" height="1000">
+          <img class="pose" alt="" width="785" height="1000">
+        </button>
+        <a class="destaque" id="destaque" href="#campanhas" data-tilt>
+          <div class="img" id="dest-img"><span class="tag" id="dest-tag">Em destaque</span></div>
+          <span class="go">→</span>
+          <h3 id="dest-nome">Campanha</h3><small id="dest-per"></small>
+        </a>
+        <span class="rabisco r1">próxima campanha</span>
+        <span class="rabisco r2">juntos, mais longe</span>
+      </div>
     </div>
     <div class="ondas">
       <svg viewBox="0 0 1440 150" preserveAspectRatio="none"><path fill="#cfe6f5" opacity=".6" d="M0 70 C240 10 480 130 720 70 S1200 20 1440 80 V150 H0Z"/></svg>
-      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0"><path fill="#f3f8fc" d="M0 100 C260 40 520 140 780 90 S1220 50 1440 110 V150 H0Z"/></svg>
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0"><path fill="#fff" d="M0 100 C260 40 520 140 780 90 S1220 50 1440 110 V150 H0Z"/></svg>
     </div>
   </section>
 
@@ -217,7 +222,8 @@
 </footer>
 <button class="voltar" id="voltar" aria-label="Voltar ao topo">↑</button>
 
-<script src="js/campanhas.js?v=20261203b"></script>
-<script src="js/main.js?v=20261203b"></script>
+<script src="js/campanhas.js?v=20261203f"></script>
+<script src="js/mascote.js?v=20261203f"></script>
+<script src="js/main.js?v=20261203f"></script>
 </body>
 </html>
