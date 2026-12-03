@@ -102,9 +102,9 @@ section { position: relative; padding: 100px 0; }
 
 /* Missão: abas com ícones + foto */
 .missao { background: #fff; padding: 80px 0; overflow: hidden; isolation: isolate; }
-.missao-conteudo { text-align: center; width: min(660px, 100%); position: relative; z-index: 1; }
+.missao-conteudo { text-align: center; width: min(640px, 56%); position: relative; z-index: 1; }
 .missao .titulo { font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin-top: 0; text-wrap: balance; }
-.missao .sub { margin-inline: auto; }
+.missao .sub { margin-inline: auto; text-wrap: balance; }
 .abas-ico { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 36px 0 40px; }
 .abas-ico button { border: 1px solid transparent; background: transparent; border-radius: 14px; padding: 16px 4px 14px; font-weight: 700; font-size: .8rem; line-height: 1.3; color: var(--suave); transition: border-color .25s, color .25s, box-shadow .25s; }
 .abas-ico i { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 10px; border-radius: 50%; border: 1.5px solid #cfe0ef; transition: .25s; }
@@ -114,14 +114,13 @@ section { position: relative; padding: 100px 0; }
 .abas-ico button[aria-selected="true"] { color: var(--azul); border-color: #dbe8f4; box-shadow: 0 14px 30px -18px rgba(6,35,74,.45); }
 .abas-ico button[aria-selected="true"] i { background: var(--azul); border-color: var(--azul); color: #fff; }
 .painel-aba { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; text-align: left; position: relative; isolation: isolate; min-height: 220px; align-content: start; }
-.painel-aba .marca { position: absolute; left: -50px; top: -30px; width: 280px; height: 280px; color: var(--azul); opacity: .06; stroke-width: .8; z-index: -1; pointer-events: none; }
 .painel-aba h3 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.01em; margin-bottom: 12px; }
 .painel-aba p { color: var(--suave); }
 .painel-aba .btn { margin-top: 22px; min-height: 44px; }
 .painel-aba .extra { font-size: .92rem; }
 .missao-foto { position: absolute; top: 0; bottom: 0; right: 0; width: 58%; z-index: -1; }
-.missao-foto::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,.92) 22%, rgba(255,255,255,0) 48%); }
-.missao-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: brightness(1.015); }
+.missao-foto::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,0) 12%); }
+.missao-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: right bottom; filter: brightness(1.015); }
 
 /* ---------- Carrossel ---------- */
 .campanhas { background: #fff; overflow: hidden; }
@@ -303,6 +302,14 @@ section { position: relative; padding: 100px 0; }
 .premios-vazio { background: #fff; border: 1px dashed #cfdeed; border-radius: 16px; padding: 18px; text-align: center; color: var(--suave); margin-bottom: 10px; }
 
 /* ---------- Responsivo ---------- */
+@media (max-width: 1180px) {
+  .missao { padding-bottom: 0; }
+  .missao-conteudo { margin-inline: auto; padding-bottom: 40px; }
+  .missao-conteudo { width: 100%; }
+  .missao-foto { position: relative; width: 100%; height: 420px; z-index: 0; }
+  .missao-foto img { object-fit: contain; object-position: 50% 100%; }
+  .missao-foto::after { display: none; }
+}
 @media (max-width: 960px) {
   .nav-links, .nav-acoes .btn-vidro { display: none; }
   .burger { display: block; }
@@ -315,10 +322,6 @@ section { position: relative; padding: 100px 0; }
   .auth-lado { padding: 28px; min-height: 280px; } .auth-lado ul { display: none; }
   .linha { grid-template-columns: 1fr; }
   .palco { height: 500px; } .cartao { width: 260px; margin-left: -130px; height: 410px; }
-  .missao { padding-bottom: 0; }
-  .missao-conteudo { margin-inline: auto; padding-bottom: 40px; }
-  .missao-foto { position: relative; width: 100%; height: 380px; z-index: 0; }
-  .missao-foto::after { background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 22%); }
 }
 @media (max-width: 600px) {
   .abas-ico { grid-template-columns: repeat(2, 1fr); }
