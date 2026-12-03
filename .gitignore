@@ -1,3 +1,10 @@
 node_modules/
 .vscode/
 .superpowers/
+
+# nunca publicar senhas ou planilhas com dados reais
+*senha*
+*.txt
+*.xlsx
+*.xls
+*.csv
