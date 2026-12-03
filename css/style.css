@@ -190,8 +190,8 @@ section { position: relative; padding: 100px 0; }
 .barra .trilho i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--azul), #2d8cff); transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
 
 /* ---------- Parceiros marquee ---------- */
-.parceiros { background: #fff; padding: 44px 0; overflow: hidden; border-block: 1px solid #e3ecf5; }
-.parceiros .rotulo { text-align: center; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 800; color: var(--suave); margin-bottom: 22px; }
+.parceiros { background: #fff; padding: 70px 0 44px; overflow: hidden; }
+.parceiros .rotulo { text-align: center; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 600; color: var(--navy); margin-bottom: 26px; }
 .trilha { display: flex; gap: 80px; width: max-content; animation: marquee 28s linear infinite; }
 .parceiros:hover .trilha { animation-play-state: paused; }
 .trilha img { height: 52px; width: auto; filter: grayscale(1); opacity: .65; transition: .3s; }

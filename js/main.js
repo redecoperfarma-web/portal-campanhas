@@ -29,14 +29,13 @@
 
   /* ---------- Contadores e barras ---------- */
   const lojas = C.filter(c => c.tipo === 'Lojas').length, equipes = C.filter(c => c.tipo === 'Equipes').length;
-  $('#n-camp').textContent = $('#n-camp2').textContent = C.length;
+  $('#n-camp2').textContent = C.length;
   const PARCEIROS = [
     ['Verão Premiado', 'https://static.tildacdn.ink/tild6233-6531-4133-a330-363835666337/2Logo_-_Vero_Premiad.png'],
     ['AF', 'https://static.tildacdn.ink/tild3563-3362-4765-a564-323731633035/1730234889_af_logo_h.webp'],
     ['Eurofarma', 'https://static.tildacdn.ink/tild6363-3863-4864-a431-346531633035/Eurofarma_logo.png'],
     ['Principia', 'https://static.tildacdn.ink/tild6561-3133-4564-b933-376263613232/principia.webp']
   ];
-  $('#n-parc').textContent = PARCEIROS.length;
   $('#pl').textContent = lojas; $('#pe').textContent = equipes;
   $('#bl').dataset.w = Math.round(lojas / C.length * 100); $('#be').dataset.w = Math.round(equipes / C.length * 100);
 
@@ -55,7 +54,7 @@
     $$('.trilho i', e.target).forEach(i => i.style.width = i.dataset.w + '%');
     io2.unobserve(e.target);
   }), { threshold: .3 });
-  $$('.numeros, .bento').forEach(s => io2.observe(s));
+  $$('.bento').forEach(s => io2.observe(s));
 
   /* ---------- Hero: parallax e card em destaque ---------- */
   const hero = $('#hero');
