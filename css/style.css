@@ -215,6 +215,10 @@ section { position: relative; padding: 100px 0; }
 .auth-lado li { display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: .95rem; }
 .auth-lado li i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.16); display: grid; place-items: center; }
 .auth-lado .sol { width: 240px; height: 240px; right: -60px; top: 20%; }
+/* Painel do balconista (área): ícones de linha e mascote, sem a bola */
+.auth-lado .beneficios i { width: 42px; height: 42px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); color: var(--aqua); display: grid; place-items: center; }
+.auth-lado .beneficios svg { width: 22px; height: 22px; }
+.auth-lado .mascote-area { position: absolute; right: -24px; bottom: 50px; height: 46%; width: auto; z-index: 1; pointer-events: none; animation: flutuar 6s ease-in-out infinite; filter: drop-shadow(0 28px 36px rgba(0,0,0,.35)); }
 .auth-lado .voltar-link { font-size: .85rem; opacity: .85; position: relative; z-index: 2; }
 .auth-lado .voltar-link:hover { opacity: 1; color: var(--amarelo); }
 .auth-form { display: grid; place-items: center; padding: 40px 24px; }
@@ -346,6 +350,9 @@ tr.k-editando td { background: #fff8db; }
   .hero-arte { height: 400px; margin-bottom: -40px; }
   .mascote { width: 300px; right: -10px; }
     .auth-lado { padding: 28px; min-height: 280px; } .auth-lado ul { display: none; }
+    .auth-lado .mascote-area { height: 165px; right: 8px; bottom: 0; }
+    .auth { grid-template-columns: minmax(0, 1fr); } .auth > * { min-width: 0; }
+    .auth-lado:has(.mascote-area) { min-height: 300px; padding-bottom: 0; }
   .linha { grid-template-columns: 1fr; }
   .palco { height: 500px; } .cartao { width: 260px; margin-left: -130px; height: 410px; }
 }
