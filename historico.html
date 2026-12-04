@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico de campanhas — Campanhas Coper</title>
+  <meta name="description" content="As campanhas de vendas que a Rede Coperfarma já realizou e as indústrias que participaram com a gente.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261204g">
+</head>
+<body class="pg-historico">
+<header class="cp-topo h-topo">
+  <div class="container cp-topo-in">
+    <a href="index.html"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper — página inicial"></a>
+    <div class="nav-acoes">
+      <a class="btn btn-vidro btn-sm cp-entrar" href="entrar.html" data-entrar>Entrar</a>
+      <a class="btn btn-amarelo btn-sm" href="cadastro.html" data-cadastro>Cadastre-se</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TOPO -->
+  <section class="h-hero">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="confete" id="confete" aria-hidden="true"></div>
+    <div class="container h-hero-in">
+      <div>
+        <a class="h-voltar" href="index.html#docs">← Voltar ao portal</a>
+        <span class="eyebrow">Histórico</span>
+        <h1>Campanhas que a gente <span class="serif">já fez junto.</span></h1>
+        <p class="lead">Nossas parcerias ao longo do tempo: cada campanha, cada indústria e cada prêmio que passou pelos balcões da Rede.</p>
+        <ul class="h-numeros">
+          <li><b data-conta="campanhas">7</b><span>campanhas realizadas</span></li>
+          <li><b data-conta="industrias">6</b><span>indústrias parceiras</span></li>
+          <li><b>R$&nbsp;<span data-conta="dinheiro">52</span>&nbsp;mil</b><span>em prêmios, além das TVs</span></li>
+        </ul>
+      </div>
+      <button class="h-mascote" id="h-mascote" type="button" aria-label="Mascote da Coper comemorando">
+        <img src="img/mascote/aplaudindo.webp" alt="" width="785" height="1000">
+      </button>
+    </div>
+    <div class="ondas">
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none"><path fill="#cfe6f5" opacity=".6" d="M0 70 C240 10 480 130 720 70 S1200 20 1440 80 V150 H0Z"/></svg>
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0"><path fill="#f3f8fc" d="M0 100 C260 40 520 140 780 90 S1220 50 1440 110 V150 H0Z"/></svg>
+    </div>
+  </section>
+
+  <!-- INDÚSTRIAS -->
+  <section class="h-secao">
+    <div class="container">
+      <div class="centro">
+        <span class="chip rev">Parceiros</span>
+        <h2 class="titulo rev">Indústrias que <span class="serif">acreditaram</span> na Rede</h2>
+      </div>
+      <ul class="ind-grade" id="ind-grade"></ul>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO -->
+  <section class="h-secao h-tempo">
+    <div class="container">
+      <div class="centro">
+        <span class="chip rev">Linha do tempo</span>
+        <h2 class="titulo rev">Campanha por <span class="serif">campanha</span></h2>
+        <div class="h-filtros rev" id="h-filtros" role="group" aria-label="Filtrar por ano"></div>
+      </div>
+      <ol class="h-linha" id="linha"></ol>
+    </div>
+  </section>
+
+  <div class="faixa-onda" aria-hidden="true">
+    <svg viewBox="0 0 1440 150" preserveAspectRatio="none"><path fill="#d3e3f2" d="M0 60 C260 10 520 110 780 60 S1220 20 1440 70 V150 H0Z"/><path fill="#e4eef8" d="M0 88 C260 38 520 138 780 88 S1220 48 1440 98 V150 H0Z"/><path fill="#f3f8fc" d="M0 116 C260 66 520 166 780 116 S1220 76 1440 126 V150 H0Z"/></svg>
+  </div>
+
+  <section class="cta">
+    <div class="container"><div class="caixa rev">
+      <span class="chip">Próxima rodada</span>
+      <h2 class="titulo">A próxima história <span class="serif" style="color:var(--navy)">pode ser sua</span></h2>
+      <p class="sub">Veja as campanhas que estão valendo agora e participe com a sua equipe.</p>
+      <a class="btn btn-navy" href="index.html#campanhas">Ver campanhas ativas <span class="seta">→</span></a>
+    </div></div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="container">
+    <div>COPYRIGHT ©2026, <strong>REDE COPERFARMA</strong>. TODOS OS DIREITOS RESERVADOS.</div>
+    <div class="redes">
+      <a href="https://www.linkedin.com/company/redecoperfarma/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/campanhas.coper/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://chat.whatsapp.com/C1UozDtIzFv0ndtjLHkhuT" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://coperfarma.com.br/" target="_blank" rel="noopener">Site</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/historico.js?v=20261204g"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261204g"></script>
+<script src="js/util.js?v=20261204g"></script>
+<script src="js/auth.js?v=20261204g"></script>
+<script src="js/sessao.js?v=20261204g"></script>
+</body>
+</html>
