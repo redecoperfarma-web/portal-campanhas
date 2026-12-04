@@ -187,6 +187,9 @@ section { position: relative; padding: 100px 0; }
 .cta .caixa { background: linear-gradient(135deg, var(--amarelo), #ffe083); border-radius: 40px; padding: 70px 40px; text-align: center; position: relative; overflow: hidden; }
 .cta .caixa::before, .cta .caixa::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.35); }
 .cta .caixa::before { width: 320px; height: 320px; left: -90px; top: -120px; } .cta .caixa::after { width: 240px; height: 240px; right: -60px; bottom: -100px; }
+/* Faixa de ondas entre seções claras */
+.faixa-onda { position: relative; z-index: 0; line-height: 0; margin: -60px 0; }
+.faixa-onda svg { display: block; width: 100%; height: 150px; }
 .cta .caixa > * { position: relative; z-index: 1; }
 .cta h2 { color: var(--navy); margin-top: 18px; }
 .cta .caixa .sub { color: #5a4600; max-width: 520px; margin: 0 auto 30px; text-align: center; text-wrap: balance; }
