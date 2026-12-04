@@ -377,10 +377,10 @@ tr.k-editando td { background: #fff8db; }
 .cp-estado { padding: 60px 0; color: var(--suave); text-align: center; }
 .cp-estado a { color: var(--azul); font-weight: 700; text-decoration: underline; }
 .cp-hero, .cp-bloco { padding: 0; }
-.cp-hero { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; align-items: center; margin-top: 12px; }
+.cp-hero { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 12px; }
 .cp-capa { aspect-ratio: 600 / 880; border-radius: 28px; background: linear-gradient(160deg, #041936, #0a4a8f) center / cover no-repeat; box-shadow: var(--sombra); }
 .cp-texto .titulo { margin: 14px 0 20px; }
-.cp-fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.cp-fatos { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
 .cp-fatos div { background: #fff; border: 1px solid #e0ebf6; border-radius: 18px; padding: 14px 18px; }
 .cp-fatos dt { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
 .cp-fatos dd { font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
