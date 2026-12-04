@@ -88,8 +88,14 @@ function campanhaValida({ nome, tipo, periodo, link }) {
   return erros;
 }
 
+// "um item por linha" -> lista (tira linhas vazias e marcadores como "-", "•", "*")
+const linhas = t => String(t ?? '').split(/\r?\n/).map(l => l.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
+
+// "  ana maria" -> "Ana" ; "JOÃO" -> "João"
+const primeiroNome = n => { const p = String(n ?? '').trim().split(/\s+/)[0] || ''; return p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : ''; };
+
 if (typeof module !== 'undefined') module.exports = {
   soDigitos, documento, cpfValido, cnpjValido, fmtCpf, fmtCnpj, fmtTel, mascararCpf,
   emailLoja, lerValor, totalEmDinheiro, fmtReais, normalizarTexto, nomesDiferentes, fmtData,
-  IMG_CARD, extensaoImagem, conferirImagem, campanhaValida
+  IMG_CARD, extensaoImagem, conferirImagem, campanhaValida, linhas, primeiroNome
 };

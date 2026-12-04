@@ -44,3 +44,15 @@ test('extensaoImagem', () => {
   assert.equal(u.extensaoImagem('image/png'), 'png');
   assert.equal(u.extensaoImagem('image/webp'), 'webp');
 });
+
+test('linhas transforma texto em lista, ignorando linhas vazias e marcadores', () => {
+  assert.deepEqual(u.linhas('1º lugar: R$ 1.000\n\n  2º lugar: R$ 500  \r\n- 3º lugar: kit\n• Brinde'), ['1º lugar: R$ 1.000', '2º lugar: R$ 500', '3º lugar: kit', 'Brinde']);
+  assert.deepEqual(u.linhas(''), []);
+  assert.deepEqual(u.linhas(null), []);
+});
+
+test('primeiroNome', () => {
+  assert.equal(u.primeiroNome('  ana maria souza'), 'Ana');
+  assert.equal(u.primeiroNome('JOÃO'), 'João');
+  assert.equal(u.primeiroNome(''), '');
+});

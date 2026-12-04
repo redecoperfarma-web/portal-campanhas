@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campanha — Campanhas Coper</title>
+  <meta name="description" content="Período, premiação e regulamento da campanha da Rede Coperfarma.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261204c">
+</head>
+<body class="pg-campanha">
+<header class="cp-topo">
+  <div class="container cp-topo-in">
+    <a href="index.html"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper — página inicial"></a>
+    <div class="nav-acoes">
+      <a class="btn btn-vidro btn-sm cp-entrar" href="entrar.html" data-entrar>Entrar</a>
+      <a class="btn btn-amarelo btn-sm" href="cadastro.html" data-cadastro>Cadastre-se</a>
+    </div>
+  </div>
+</header>
+
+<main class="container cp-corpo">
+  <a class="cp-voltar" href="index.html#campanhas">← Todas as campanhas</a>
+  <p class="cp-estado" id="estado">Carregando campanha…</p>
+
+  <article id="campanha" hidden>
+    <section class="cp-hero">
+      <div class="cp-capa" id="cp-capa" role="img"></div>
+      <div class="cp-texto">
+        <span class="chip" id="cp-tipo"></span>
+        <h1 class="titulo" id="cp-nome"></h1>
+        <dl class="cp-fatos">
+          <div><dt>Período</dt><dd id="cp-periodo"></dd></div>
+          <div><dt>Para quem</dt><dd id="cp-quem"></dd></div>
+        </dl>
+        <p class="cp-desc" id="cp-desc" hidden></p>
+        <a class="btn btn-navy cp-doc" id="cp-link" target="_blank" rel="noopener">Ver regulamento e manual <span class="seta">↗</span></a>
+        <small class="cp-doc-nota">Abre o documento oficial da campanha em outra aba.</small>
+      </div>
+    </section>
+
+    <div class="cp-blocos">
+      <section class="cp-bloco cp-premios" id="bl-premios" hidden>
+        <h2>Premiação</h2>
+        <ol id="cp-premios"></ol>
+      </section>
+      <section class="cp-bloco" id="bl-como" hidden>
+        <h2>Como participar</h2>
+        <ol class="cp-passos" id="cp-como"></ol>
+      </section>
+    </div>
+    <p class="cp-aviso">Valores, prazos e condições valem conforme o regulamento oficial da campanha.</p>
+  </article>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261204c"></script>
+<script src="js/util.js?v=20261204c"></script>
+<script src="js/auth.js?v=20261204c"></script>
+<script src="js/campanhas.js?v=20261204c"></script>
+<script src="js/pagina-campanha.js?v=20261204c"></script>
+<script src="js/sessao.js?v=20261204c"></script>
+</body>
+</html>

@@ -80,7 +80,7 @@
         <div class="info">
           <span class="tipo">${esc(c.tipo)}</span>
           <h3>${esc(c.nome)}</h3><p>${esc(c.periodo)}</p>
-          <a class="explorar" href="${esc(url(c.link))}" target="_blank" rel="noopener">Explorar</a>
+          <a class="explorar" href="campanha.html?id=${encodeURIComponent(c.id)}">Explorar</a>
         </div>
       </div>`).join('') : `<p class="palco-vazio">${esc(palcoMsg)}</p>`;
     pontos.innerHTML = lista.map((_, i) => `<i data-i="${i}"></i>`).join('');

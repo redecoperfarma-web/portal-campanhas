@@ -209,7 +209,8 @@ async function carregarCampanhasAdmin() {
     data.map(c => `<tr class="${editando?.id === c.id ? 'k-editando' : ''}"><td><img class="k-thumb" src="${esc(c.imagem_url)}" alt="" loading="lazy"></td>
       <td><b>${esc(c.nome)}</b></td><td>${esc(c.tipo)}</td><td>${esc(c.periodo)}</td>
       <td><a class="k-lista-link" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link)}</a></td>
-      <td class="acoes"><button class="mini" data-acao="editar" data-id="${esc(c.id)}">Editar</button>
+      <td class="acoes"><a class="mini" href="campanha.html?id=${esc(c.id)}" target="_blank" rel="noopener">Ver página</a>
+        <button class="mini" data-acao="editar" data-id="${esc(c.id)}">Editar</button>
         <button class="mini perigo" data-acao="excluir" data-id="${esc(c.id)}">Excluir</button></td></tr>`).join('') + '</tbody>';
 }
 
@@ -261,6 +262,7 @@ function limparFormCampanha() {
 function editarCampanha(c) {
   editando = c; imagemNova = null;
   $('k-nome').value = c.nome; $('k-tipo').value = c.tipo; $('k-periodo').value = c.periodo; $('k-link').value = c.link;
+  $('k-descricao').value = c.descricao || ''; $('k-premiacao').value = c.premiacao || ''; $('k-como').value = c.como_participar || '';
   $('k-imagem').value = '';
   $('k-img-avisos').innerHTML = '<div class="aviso">A imagem atual será mantida. Escolha outra só se quiser trocar.</div>';
   $('k-titulo').textContent = 'Editar campanha';
@@ -288,7 +290,9 @@ async function enviarImagem(file) {
 
 async function salvarCampanha(e) {
   e.preventDefault();
-  const dados = { nome: $('k-nome').value.trim(), tipo: $('k-tipo').value, periodo: $('k-periodo').value.trim(), link: $('k-link').value.trim() };
+  const opcional = id => $(id).value.trim() || null;
+  const dados = { nome: $('k-nome').value.trim(), tipo: $('k-tipo').value, periodo: $('k-periodo').value.trim(), link: $('k-link').value.trim(),
+                  descricao: opcional('k-descricao'), premiacao: opcional('k-premiacao'), como_participar: opcional('k-como') };
   const erros = campanhaValida(dados);
   if (!editando && !imagemNova) erros.push($('k-imagem').files[0] ? 'A imagem escolhida não pode ser usada (veja o aviso em vermelho).' : 'Escolha a imagem do card.');
   if (erros.length) return aviso('erro', erros.join(' '));

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261204b">
+  <link rel="stylesheet" href="css/style.css?v=20261204c">
 </head>
 <body>
 
@@ -21,8 +21,8 @@
     <a href="#docs">Documentos</a>
   </nav>
   <div class="nav-acoes">
-    <a class="btn btn-vidro btn-sm" href="entrar.html">Entrar</a>
-    <a class="btn btn-amarelo btn-sm" href="cadastro.html">Cadastre-se</a>
+    <a class="btn btn-vidro btn-sm" href="entrar.html" data-entrar>Entrar</a>
+    <a class="btn btn-amarelo btn-sm" href="cadastro.html" data-cadastro>Cadastre-se</a>
     <button class="burger" id="burger" aria-label="Menu">☰</button>
   </div>
 </header>
@@ -195,9 +195,13 @@
 </footer>
 <button class="voltar" id="voltar" aria-label="Voltar ao topo">↑</button>
 
-<script src="js/config.js?v=20261204b"></script>
-<script src="js/campanhas.js?v=20261204b"></script>
+<script src="js/config.js?v=20261204c"></script>
+<script src="js/campanhas.js?v=20261204c"></script>
 <script src="js/mascote.js?v=20261204b"></script>
-<script src="js/main.js?v=20261204b"></script>
+<script src="js/main.js?v=20261204c"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/util.js?v=20261204c"></script>
+<script src="js/auth.js?v=20261204c"></script>
+<script src="js/sessao.js?v=20261204c"></script>
 </body>
 </html>

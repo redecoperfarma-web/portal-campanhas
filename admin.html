@@ -6,7 +6,7 @@
   <title>Painel do administrador — Campanhas Coper</title>
   <meta name="robots" content="noindex">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261204b">
+  <link rel="stylesheet" href="css/style.css?v=20261204c">
 </head>
 <body class="admin">
 <header class="admin-topo">
@@ -73,6 +73,18 @@
           <input id="k-link" type="url" inputmode="url" placeholder="https://drive.google.com/...">
         </label>
         <small class="k-dica">No Drive: botão <b>Compartilhar</b> › Acesso geral: <b>"Qualquer pessoa com o link"</b> › <b>Copiar link</b>. Sem isso, o pessoal não consegue abrir.</small>
+        <fieldset class="k-pagina">
+          <legend>Página da campanha <small>(aparece ao clicar em "Explorar"; campos opcionais)</small></legend>
+          <label>Sobre a campanha
+            <textarea id="k-descricao" rows="3" maxlength="1000" placeholder="Ex.: Campanha de vendas da linha Principia para as equipes de balcão da Rede."></textarea>
+          </label>
+          <label>Premiação <span class="k-dica-inline">um prêmio por linha</span>
+            <textarea id="k-premiacao" rows="4" maxlength="2000" placeholder="1º lugar: R$ 1.000&#10;2º lugar: R$ 500&#10;3º lugar: R$ 250"></textarea>
+          </label>
+          <label>Como participar <span class="k-dica-inline">um item por linha</span>
+            <textarea id="k-como" rows="4" maxlength="2000" placeholder="Tenha cadastro aprovado no portal&#10;Venda os produtos participantes no período&#10;Confira o regulamento"></textarea>
+          </label>
+        </fieldset>
         <label>Imagem do card <input id="k-imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <div class="k-tamanho">
           <b>Tamanho certo: 600 × 880 px</b> (vertical, em pé)<br>
@@ -105,10 +117,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="js/config.js?v=20261204b"></script>
-<script src="js/util.js?v=20261204b"></script>
-<script src="js/planilha.js?v=20261204b"></script>
-<script src="js/auth.js?v=20261204b"></script>
-<script src="js/admin.js?v=20261204b"></script>
+<script src="js/config.js?v=20261204c"></script>
+<script src="js/util.js?v=20261204c"></script>
+<script src="js/planilha.js?v=20261204c"></script>
+<script src="js/auth.js?v=20261204c"></script>
+<script src="js/admin.js?v=20261204c"></script>
 </body>
 </html>

@@ -295,6 +295,13 @@ section { position: relative; padding: 100px 0; }
 .k-form input:focus-visible, .k-form select:focus-visible { outline: 3px solid var(--aqua); outline-offset: 1px; }
 .k-linha { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
 .k-dica { color: var(--suave); font-size: .8rem; margin-top: -6px; }
+.k-pagina { border: 1.5px solid #e0ebf6; border-radius: 16px; padding: 14px 16px 16px; display: grid; gap: 12px; min-width: 0; }
+.k-pagina legend { font-weight: 800; font-size: .85rem; padding: 0 6px; color: var(--azul); }
+.k-pagina legend small { font-weight: 500; color: var(--suave); }
+.k-dica-inline { font-weight: 500; color: var(--suave); }
+.k-form textarea { padding: 11px 14px; border: 1.5px solid #cfdeed; border-radius: 12px; font: inherit; font-weight: 500; resize: vertical; width: 100%; box-sizing: border-box; }
+.k-form textarea:focus-visible { outline: 3px solid var(--aqua); outline-offset: 1px; }
+a.mini { display: inline-block; color: var(--azul); }
 .k-tamanho { background: #eaf5fc; border: 1.5px dashed #9fcdea; border-radius: 14px; padding: 12px 16px; font-size: .84rem; line-height: 1.55; }
 .k-tamanho b:first-child { font-size: 1rem; color: var(--azul); }
 .k-botoes { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -353,3 +360,42 @@ tr.k-editando td { background: #fff8db; }
 .k-botoes .btn-branco { border: 1.5px solid #cfdeed; }
 .aviso.k-ok { background: #e3f7ea; color: #146c36; }
 .k-grade > *, .k-form label, .k-linha > * { min-width: 0; } .k-form input, .k-form select { width: 100%; box-sizing: border-box; }
+/* ---------- Página da campanha ---------- */
+.cp-topo { background: linear-gradient(160deg, #041936, var(--azul) 70%, var(--azul-2)); color: #fff; padding: 14px 0; }
+.cp-topo-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cp-topo .logo { height: 42px; width: auto; }
+.cp-corpo { padding: 28px 0 80px; }
+.cp-voltar { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--azul); }
+.cp-voltar:hover { text-decoration: underline; }
+.cp-estado { padding: 60px 0; color: var(--suave); text-align: center; }
+.cp-estado a { color: var(--azul); font-weight: 700; text-decoration: underline; }
+.cp-hero, .cp-bloco { padding: 0; }
+.cp-hero { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; align-items: center; margin-top: 12px; }
+.cp-capa { aspect-ratio: 600 / 880; border-radius: 28px; background: linear-gradient(160deg, #041936, #0a4a8f) center / cover no-repeat; box-shadow: var(--sombra); }
+.cp-texto .titulo { margin: 14px 0 20px; }
+.cp-fatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.cp-fatos div { background: #fff; border: 1px solid #e0ebf6; border-radius: 18px; padding: 14px 18px; }
+.cp-fatos dt { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+.cp-fatos dd { font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
+.cp-desc { font-size: 1.08rem; color: var(--texto); margin-bottom: 22px; max-width: 62ch; white-space: pre-line; }
+.cp-doc { min-height: 48px; }
+.cp-doc-nota { display: block; margin-top: 8px; color: var(--suave); font-size: .82rem; }
+.cp-blocos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 48px; }
+.cp-bloco { background: #fff; border-radius: var(--raio); padding: 28px; box-shadow: 0 10px 40px -24px rgba(6,35,74,.35); }
+.cp-bloco h2 { font-size: 1.4rem; margin-bottom: 16px; letter-spacing: -.01em; }
+.cp-bloco ol { list-style: none; display: grid; gap: 10px; counter-reset: n; }
+.cp-bloco li { counter-increment: n; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; font-size: 1rem; }
+.cp-bloco li::before { content: counter(n); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #e3eef8; color: var(--azul); }
+.cp-premios li { background: #fff8db; border-radius: 14px; padding: 12px 14px; font-weight: 700; }
+.cp-premios li::before { content: "★"; background: var(--amarelo); color: #1a1400; }
+.cp-aviso { margin-top: 28px; color: var(--suave); font-size: .85rem; text-align: center; }
+.btn-conta { white-space: nowrap; }
+@media (max-width: 860px) {
+  .cp-hero { grid-template-columns: 1fr; gap: 28px; }
+  .cp-capa { width: min(300px, 80%); margin-inline: auto; }
+  .cp-texto { text-align: left; }
+  .cp-fatos { grid-template-columns: 1fr; }
+  .cp-doc { width: 100%; justify-content: center; }
+}
+.cp-topo .nav-acoes .btn-vidro { display: inline-flex; }  /* sem menu hambúrguer aqui: "Entrar" sempre visível */
+@media (max-width: 380px) { .cp-topo .logo { height: 34px; } .cp-topo .btn-sm { padding: 10px 14px; } }
