@@ -84,16 +84,6 @@ em.serif, .serif { font-family: var(--serif); font-style: italic; font-weight: 4
 .mascote .pose.on { opacity: 1; }
 
 /* Card flutuante do hero */
-.destaque { position: absolute; left: 0; bottom: 10px; z-index: 2; width: min(280px, 100%); background: rgba(255,255,255,.96); color: var(--texto); border-radius: 26px; padding: 12px; box-shadow: var(--sombra); animation: flutuar 7s ease-in-out infinite .6s; transform-style: preserve-3d; }
-.destaque .img { height: 160px; border-radius: 18px; background-size: cover; background-position: center; position: relative; }
-.destaque .tag { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); padding: 5px 12px; border-radius: 99px; font-size: .75rem; font-weight: 700; }
-.destaque h3 { margin: 14px 8px 2px; font-size: 1.1rem; }
-.destaque small { margin: 0 8px 8px; display: block; color: var(--suave); }
-.destaque .go { position: absolute; right: 22px; top: 142px; width: 44px; height: 44px; border-radius: 50%; background: var(--aqua); display: grid; place-items: center; font-weight: 800; transition: transform .25s; }
-.destaque:hover .go { transform: scale(1.12) rotate(-45deg); }
-.rabisco { position: absolute; font-family: var(--serif); font-style: italic; color: rgba(255,255,255,.85); font-size: 1.3rem; }
-.rabisco.r1 { left: 3%; bottom: 300px; transform: rotate(-8deg); z-index: 3; }
-.rabisco.r2 { display: none; }
 
 .ondas { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 2; line-height: 0; }
 .ondas svg { width: 100%; height: 150px; display: block; }
@@ -186,7 +176,7 @@ section { position: relative; padding: 100px 0; }
 
 /* ---------- Parceiros marquee ---------- */
 .parceiros { background: #fff; padding: 70px 0 44px; overflow: hidden; }
-.parceiros .rotulo { text-align: center; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 600; color: var(--navy); margin-bottom: 26px; }
+.parceiros .rotulo { text-align: center; margin-bottom: 26px; }
 .trilha { display: flex; gap: 80px; width: max-content; animation: marquee 28s linear infinite; }
 .parceiros:hover .trilha { animation-play-state: paused; }
 .trilha img { height: 52px; width: auto; filter: grayscale(1); opacity: .65; transition: .3s; }
@@ -198,7 +188,7 @@ section { position: relative; padding: 100px 0; }
 .cta .caixa::before, .cta .caixa::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,.35); }
 .cta .caixa::before { width: 320px; height: 320px; left: -90px; top: -120px; } .cta .caixa::after { width: 240px; height: 240px; right: -60px; bottom: -100px; }
 .cta .caixa > * { position: relative; z-index: 1; }
-.cta h2 { color: var(--navy); }
+.cta h2 { color: var(--navy); margin-top: 18px; }
 .cta .caixa .sub { color: #5a4600; max-width: 520px; margin: 0 auto 30px; text-align: center; text-wrap: balance; }
 .cta .btn + .btn { margin-left: 10px; }
 
@@ -345,15 +335,11 @@ tr.k-editando td { background: #fff8db; }
   .hero .container, .bento .grade, .auth { grid-template-columns: 1fr; }
   .hero-arte { height: 400px; margin-bottom: -40px; }
   .mascote { width: 300px; right: -10px; }
-  .destaque { width: 190px; bottom: 0; }
-  .destaque .img { height: 120px; } .destaque .go { top: 102px; width: 38px; height: 38px; }
-  .rabisco.r1 { bottom: 250px; font-size: 1.1rem; }
     .auth-lado { padding: 28px; min-height: 280px; } .auth-lado ul { display: none; }
   .linha { grid-template-columns: 1fr; }
   .palco { height: 500px; } .cartao { width: 260px; margin-left: -130px; height: 410px; }
 }
 @media (max-width: 600px) {
-  .rabisco.r1 { display: none; }
   .abas-ico { grid-template-columns: repeat(2, 1fr); }
   .painel-aba { grid-template-columns: 1fr; gap: 20px; }
 }

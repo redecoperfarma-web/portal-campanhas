@@ -38,31 +38,13 @@
     ['Principia', 'https://static.tildacdn.ink/tild6561-3133-4564-b933-376263613232/principia.webp']
   ];
 
-  /* ---------- Hero: parallax e card em destaque ---------- */
+  /* ---------- Hero: parallax do mascote e dos blobs ---------- */
   const hero = $('#hero');
   if (!reduz && matchMedia('(pointer:fine)').matches) {
     hero.addEventListener('mousemove', e => {
       const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
       $$('[data-p]', hero).forEach(el => el.style.transform = `translate(${x * el.dataset.p}px, ${y * el.dataset.p}px)`);
     });
-    $$('[data-tilt]').forEach(el => {
-      el.addEventListener('mousemove', e => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        el.style.animation = 'none'; el.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
-      });
-      el.addEventListener('mouseleave', () => { el.style.transform = ''; el.style.animation = ''; });
-    });
-  }
-  function destaque() {
-    if (!C.length) return;
-    let k = 0;
-    const pintar = () => {
-      const c = C[k];
-      $('#dest-img').style.backgroundImage = `url("${url(c.img)}")`;
-      $('#dest-nome').textContent = c.nome; $('#dest-per').textContent = c.tipo + ' · ' + c.periodo;
-      k = (k + 1) % C.length;
-    };
-    pintar(); setInterval(pintar, 4500);
   }
 
   /* ---------- Nossa proposta: abas ---------- */
@@ -149,7 +131,7 @@
   window.carregarCampanhas()
     .then(l => { C = l; palcoMsg = 'Nenhuma campanha ativa no momento.'; })
     .catch(() => { palcoMsg = 'Não foi possível carregar as campanhas agora. Atualize a página em instantes.'; })
-    .finally(() => { montar(); destaque(); });
+    .finally(() => { montar(); });
   if (!reduz) setInterval(() => { if (!pausa && !document.hidden) ir(cur + 1); }, 5000);
 
   /* ---------- Passo a passo ---------- */
