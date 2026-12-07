@@ -79,12 +79,15 @@ function conferirImagem({ largura, altura, bytes, tipo }) {
   return { erros, avisos };
 }
 
-function campanhaValida({ nome, tipo, periodo, link }) {
+function campanhaValida({ nome, tipo, periodo, link, encerrada, inicio, fim }) {
   const erros = [];
+  const lnk = String(link ?? '').trim();
   if (!String(nome ?? '').trim()) erros.push('Preencha o nome da campanha.');
-  if (!['Lojas', 'Equipes'].includes(tipo)) erros.push('Escolha o tipo: Lojas ou Equipes.');
+  if (encerrada ? (tipo && !['Lojas', 'Equipes'].includes(tipo)) : !['Lojas', 'Equipes'].includes(tipo)) erros.push('Escolha o tipo: Lojas ou Equipes.');
   if (!String(periodo ?? '').trim()) erros.push('Preencha o período (ex.: Nov/2026 a Jan/2027).');
-  if (!/^https:\/\/\S+$/i.test(String(link ?? '').trim())) erros.push('O link precisa começar com https:// (copie o link de compartilhamento do Drive).');
+  if ((!encerrada || lnk) && !/^https:\/\/\S+$/i.test(lnk)) erros.push('O link precisa começar com https:// (copie o link de compartilhamento do Drive).');
+  if (!/^\d{4}-\d{2}/.test(inicio || '') || !/^\d{4}-\d{2}/.test(fim || '')) erros.push('Preencha o mês de início e o mês de término.');
+  else if (fim.slice(0, 7) < inicio.slice(0, 7)) erros.push('O mês de término não pode ser antes do mês de início.');
   return erros;
 }
 
@@ -94,8 +97,20 @@ const linhas = t => String(t ?? '').split(/\r?\n/).map(l => l.replace(/^\s*[-•
 // "  ana maria" -> "Ana" ; "JOÃO" -> "João"
 const primeiroNome = n => { const p = String(n ?? '').trim().split(/\s+/)[0] || ''; return p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : ''; };
 
+const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+// ('2026-11', '2027-01') -> 'Nov/2026 a Jan/2027' ; ('2026-10', '2026-12') -> 'Out a Dez/2026'
+function periodoDosMeses(inicio, fim) {
+  if (!/^\d{4}-\d{2}/.test(inicio || '') || !/^\d{4}-\d{2}/.test(fim || '')) return '';
+  const m = s => MESES[+s.slice(5, 7) - 1], a = s => s.slice(0, 4);
+  if (inicio.slice(0, 7) === fim.slice(0, 7)) return `${m(inicio)}/${a(inicio)}`;
+  return a(inicio) === a(fim) ? `${m(inicio)} a ${m(fim)}/${a(fim)}` : `${m(inicio)}/${a(inicio)} a ${m(fim)}/${a(fim)}`;
+}
+
+// O mês de término já passou? (compara só ano-mês)
+const periodoTerminou = (fim, hoje) => !!fim && String(fim).slice(0, 7) < String(hoje).slice(0, 7);
+
 if (typeof module !== 'undefined') module.exports = {
   soDigitos, documento, cpfValido, cnpjValido, fmtCpf, fmtCnpj, fmtTel, mascararCpf,
   emailLoja, lerValor, totalEmDinheiro, fmtReais, normalizarTexto, nomesDiferentes, fmtData,
-  IMG_CARD, extensaoImagem, conferirImagem, campanhaValida, linhas, primeiroNome
+  IMG_CARD, extensaoImagem, conferirImagem, campanhaValida, linhas, primeiroNome, periodoDosMeses, periodoTerminou
 };

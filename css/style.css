@@ -493,3 +493,34 @@ tr.k-editando td { background: #fff8db; }
   .h-mascote, .h-marca.on .h-ponto { animation: none; }
   .confete { display: none; }
 }
+/* Histórico vindo do banco: sem logo usa a arte do card; mensagens de vazio/erro */
+.h-logo.capa, .ind-logo.capa { padding: 0; overflow: hidden; }
+.h-logo.capa img, .ind-logo.capa img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.sem-logo { font-weight: 800; color: var(--azul); text-align: center; font-size: .9rem; }
+.h-vazio { list-style: none; text-align: center; color: var(--suave); padding: 40px 0; }
+.chip.encerrada { background: #eceff3; color: #5b6b82; }
+/* Admin › Campanhas: situação, meses, histórico */
+.k-situacao { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
+.k-situacao legend { font-weight: 700; font-size: .78rem; margin-bottom: 6px; }
+.k-form .k-radio { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid #cfdeed; border-radius: 14px; padding: 12px 14px; cursor: pointer; font-size: .9rem; min-height: 44px; }
+.k-form .k-radio input { width: 18px; height: 18px; min-height: 0; margin-top: 2px; accent-color: var(--azul); flex: none; }
+.k-radio small { display: block; color: var(--suave); font-weight: 500; font-size: .78rem; }
+.k-radio:has(input:checked) { border-color: var(--azul); background: #eaf5fc; }
+.k-linha-3 { grid-template-columns: 1fr 1fr 1fr; }
+.k-thumb.logo { object-fit: contain; background: #fff; border: 1px solid #e0ebf6; padding: 4px; box-sizing: border-box; }
+.k-logo-previa { width: 180px; height: 80px; border-radius: 12px; background: var(--gelo); display: grid; place-items: center; padding: 10px; box-sizing: border-box; margin-bottom: 6px; }
+.k-logo-previa img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.mini.k-encerrar { background: #fff3cd; border-color: #f0d98a; color: #7a5b00; }
+@media (max-width: 860px) { .k-situacao, .k-linha-3 { grid-template-columns: 1fr; } }
+/* Tabelas de campanhas no celular: cada linha vira um cartão (botões sempre visíveis) */
+.k-thumb { object-fit: contain; background: #fff; }
+.h-status { white-space: nowrap; }
+@media (max-width: 640px) {
+  #k-lista thead, #k-lista-enc thead { display: none; }
+  #k-lista tr, #k-lista-enc tr { display: grid; grid-template-columns: 60px 1fr; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid #e0ebf6; }
+  #k-lista td, #k-lista-enc td { display: block; padding: 0; border: 0; }
+  #k-lista td:first-child, #k-lista-enc td:first-child { grid-row: span 3; }
+  #k-lista td.vazio, #k-lista-enc td.vazio { grid-column: 1 / -1; }
+  #k-lista .acoes, #k-lista-enc .acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; white-space: normal; text-align: left; margin-top: 8px; }
+  #aba-campanhas .mini { margin: 0; padding: 12px 16px; min-height: 44px; font-size: .82rem; box-sizing: border-box; }
+}

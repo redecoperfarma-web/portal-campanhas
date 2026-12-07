@@ -31,9 +31,18 @@ test('reais formata em real brasileiro sem centavos', () => {
   assert.equal(h.reais(52050), 'R$ 52.050');
 });
 
-test('os dados reais do histórico estão completos', () => {
-  for (const c of h.CAMPANHAS) {
-    assert.ok(c.industria && c.logo && /^\d{4}-\d{2}$/.test(c.inicio) && c.periodo, c.industria);
-    assert.ok(c.premio > 0 || c.premioTexto, c.industria);
-  }
+test('doBanco converte a linha da tabela campanhas para o formato do histórico', () => {
+  const c = h.doBanco({ nome: 'Dahuer', inicio: '2025-10-01', fim: '2025-12-01', periodo: 'Out a Dez 2025', premio_total: '15000.00',
+    premio_texto: null, logo_url: 'https://x/l.webp', imagem_url: 'https://x/c.png', logo_fundo: '#002d93', tipo: null });
+  assert.deepEqual(c, { industria: 'Dahuer', inicio: '2025-10', fim: '2025-12', periodo: 'Out a Dez 2025', premio: 15000,
+    premioTexto: null, logo: 'https://x/l.webp', ehLogo: true, fundo: '#002d93', tipo: null });
+  const semLogo = h.doBanco({ nome: 'P', inicio: '2026-11-01', fim: '2027-01-01', periodo: 'p', premio_total: null, premio_texto: 'TVs',
+    logo_url: null, imagem_url: 'https://x/c.png', logo_fundo: null, tipo: 'Lojas' });
+  assert.equal(semLogo.logo, 'https://x/c.png');
+  assert.equal(semLogo.ehLogo, false);
+  assert.equal(semLogo.premio, null);
+});
+
+test('doBanco recusa cor de fundo que não seja #hex', () => {
+  assert.equal(h.doBanco({ nome: 'a', inicio: '2025-01-01', logo_fundo: 'red;background:url(x)' }).fundo, null);
 });

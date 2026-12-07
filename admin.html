@@ -6,7 +6,7 @@
   <title>Painel do administrador — Campanhas Coper</title>
   <meta name="robots" content="noindex">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261204g">
+  <link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body class="admin">
 <header class="admin-topo">
@@ -61,15 +61,24 @@
     <div class="k-grade">
       <form id="k-form" class="k-form" novalidate>
         <h2 id="k-titulo">Adicionar campanha</h2>
-        <p class="sub">A campanha aparece na página inicial assim que você salvar.</p>
+        <p class="sub" id="k-sub">A campanha aparece na página inicial assim que você salvar.</p>
+        <fieldset class="k-situacao">
+          <legend>Situação</legend>
+          <label class="k-radio"><input type="radio" name="k-sit" value="ativa" checked> <span><b>Ativa no site</b><small>aparece no carrossel da página inicial</small></span></label>
+          <label class="k-radio"><input type="radio" name="k-sit" value="encerrada"> <span><b>Já encerrada</b><small>vai direto para o histórico</small></span></label>
+        </fieldset>
         <label>Nome da campanha <input id="k-nome" maxlength="40" placeholder="Ex.: PRINCIPIA"></label>
-        <div class="k-linha">
-          <label>Tipo
+        <div class="k-linha k-linha-3">
+          <label><span>Tipo <span class="k-dica-inline" id="k-tipo-opc" hidden>(opcional)</span></span>
             <select id="k-tipo"><option value="">Escolha…</option><option value="Equipes">Equipes</option><option value="Lojas">Lojas</option></select>
           </label>
-          <label>Período <input id="k-periodo" maxlength="40" placeholder="Ex.: Nov/2026 a Jan/2027"></label>
+          <label>Mês de início <input id="k-inicio" type="month"></label>
+          <label>Mês de término <input id="k-fim" type="month"></label>
         </div>
-        <label>Link do manual (Google Drive ou site da campanha)
+        <label>Período <span class="k-dica-inline">texto do card; preenchido pelos meses, pode ajustar</span>
+          <input id="k-periodo" maxlength="40" placeholder="Ex.: Nov/2026 a Jan/2027">
+        </label>
+        <label><span>Link do manual (Google Drive ou site da campanha) <span class="k-dica-inline" id="k-link-opc" hidden>(opcional)</span></span>
           <input id="k-link" type="url" inputmode="url" placeholder="https://drive.google.com/...">
         </label>
         <small class="k-dica">No Drive: botão <b>Compartilhar</b> › Acesso geral: <b>"Qualquer pessoa com o link"</b> › <b>Copiar link</b>. Sem isso, o pessoal não consegue abrir.</small>
@@ -85,7 +94,17 @@
             <textarea id="k-como" rows="4" maxlength="2000" placeholder="Tenha cadastro aprovado no portal&#10;Venda os produtos participantes no período&#10;Confira o regulamento"></textarea>
           </label>
         </fieldset>
-        <label>Imagem do card <input id="k-imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <fieldset class="k-pagina">
+          <legend>Histórico <small>(aparece em "Histórico de campanhas" quando a campanha for encerrada; opcionais)</small></legend>
+          <div class="k-linha">
+            <label>Total em prêmios (R$) <input id="k-premio-total" inputmode="decimal" placeholder="Ex.: 15.000"></label>
+            <label>Prêmio que não é dinheiro <input id="k-premio-texto" maxlength="60" placeholder='Ex.: TVs Smart 43"'></label>
+          </div>
+          <label>Logo da indústria <input id="k-logo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <small class="k-dica" style="margin-top:0">Logo deitado (horizontal), de preferência com fundo transparente (PNG ou WebP), até 1 MB. Sem logo, o histórico usa a imagem do card.</small>
+          <div id="k-logo-info"></div>
+        </fieldset>
+        <label><span>Imagem do card <span class="k-dica-inline" id="k-img-opc" hidden>(opcional)</span></span> <input id="k-imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
         <div class="k-tamanho">
           <b>Tamanho certo: 600 × 880 px</b> (vertical, em pé)<br>
           JPG, PNG ou WebP · até 1 MB (máximo 2 MB).<br>
@@ -109,18 +128,22 @@
       </div>
     </div>
 
-    <h2 style="margin-top:42px">Campanhas no site</h2>
-    <p class="sub">Aparecem nesta ordem no carrossel (as mais novas primeiro).</p>
+    <h2 style="margin-top:42px">Ativas no site</h2>
+    <p class="sub">Aparecem nesta ordem no carrossel (as mais novas primeiro). <b>Encerrar</b> tira do carrossel e manda para o histórico.</p>
     <div class="tabela-rolagem"><table class="tabela" id="k-lista"></table></div>
+
+    <h2 style="margin-top:42px">Encerradas (histórico)</h2>
+    <p class="sub">Aparecem na página <a href="historico.html" target="_blank" rel="noopener" style="color:var(--azul);font-weight:700">Histórico de campanhas</a>. <b>Reabrir</b> volta a campanha para o carrossel.</p>
+    <div class="tabela-rolagem"><table class="tabela" id="k-lista-enc"></table></div>
   </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="js/config.js?v=20261204g"></script>
-<script src="js/util.js?v=20261204g"></script>
-<script src="js/planilha.js?v=20261204g"></script>
-<script src="js/auth.js?v=20261204g"></script>
-<script src="js/admin.js?v=20261204g"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/util.js?v=20261207a"></script>
+<script src="js/planilha.js?v=20261207a"></script>
+<script src="js/auth.js?v=20261207a"></script>
+<script src="js/admin.js?v=20261207a"></script>
 </body>
 </html>

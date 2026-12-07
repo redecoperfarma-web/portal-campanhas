@@ -37,6 +37,10 @@ async function iniciarAdmin() {
   $('k-form').addEventListener('submit', salvarCampanha);
   $('k-imagem').addEventListener('change', escolherImagem);
   ['k-nome', 'k-tipo', 'k-periodo'].forEach(id => $(id).addEventListener('input', previaCampanha));
+  ['k-inicio', 'k-fim'].forEach(id => $(id).addEventListener('change', mesesMudaram));
+  document.querySelectorAll('input[name="k-sit"]').forEach(r => r.addEventListener('change', situacaoMudou));
+  $('k-logo').addEventListener('change', escolherLogo);
+  $('k-lista-enc').addEventListener('click', acaoCampanha);
   $('k-cancelar').addEventListener('click', limparFormCampanha);
   $('k-lista').addEventListener('click', acaoCampanha);
 
@@ -195,29 +199,61 @@ async function apagarEnvio(e) {
 // ------------------------------------------------------------ CAMPANHAS
 let campanhasCache = [];   // campanhas do banco
 let editando = null;       // campanha em edição (ou null = adicionando)
-let imagemNova = null;     // arquivo escolhido e aprovado na conferência
+let imagemNova = null;     // imagem do card escolhida e aprovada na conferência
+let logoNovo = null;       // logo da indústria escolhido (histórico)
 const BUCKET = 'campanhas';
 const IMG_PADRAO = 'linear-gradient(160deg, #041936, #0a4a8f)';
+const hojeISO = () => new Date().toISOString().slice(0, 10);
+const situacao = () => document.querySelector('input[name="k-sit"]:checked').value;
+const mes = d => (d || '').slice(0, 7);
 
 async function carregarCampanhasAdmin() {
   const { data, error } = await sb.from('campanhas').select('*').order('ordem').order('criado_em', { ascending: false });
-  if (error) return aviso('erro', 'Erro ao carregar campanhas: ' + error.message + ' (o arquivo 04-campanhas.sql já foi rodado no Supabase?)');
+  if (error) return aviso('erro', 'Erro ao carregar campanhas: ' + error.message);
   campanhasCache = data;
   $('lista-campanhas').innerHTML = [...new Set(data.map(c => c.nome))].map(n => `<option value="${esc(n)}">`).join('');
-  if (!data.length) { $('k-lista').innerHTML = '<tr><td class="vazio">Nenhuma campanha no site.</td></tr>'; return; }
-  $('k-lista').innerHTML = `<thead><tr><th>Imagem</th><th>Campanha</th><th>Tipo</th><th>Período</th><th>Link</th><th></th></tr></thead><tbody>` +
-    data.map(c => `<tr class="${editando?.id === c.id ? 'k-editando' : ''}"><td><img class="k-thumb" src="${esc(c.imagem_url)}" alt="" loading="lazy"></td>
-      <td><b>${esc(c.nome)}</b></td><td>${esc(c.tipo)}</td><td>${esc(c.periodo)}</td>
-      <td><a class="k-lista-link" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.link)}</a></td>
+  const ativas = data.filter(c => !c.encerrada);
+  const encerradas = data.filter(c => c.encerrada).sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
+  const thumb = c => (c.imagem_url || c.logo_url) ? `<img class="k-thumb${c.imagem_url ? '' : ' logo'}" src="${esc(c.imagem_url || c.logo_url)}" alt="" loading="lazy">` : '<span class="k-thumb"></span>';
+  const linha = (c, botoes, extra = '') => `<tr class="${editando?.id === c.id ? 'k-editando' : ''}"><td>${thumb(c)}</td>
+      <td><b>${esc(c.nome)}</b>${extra}</td><td>${esc(c.tipo || '—')}</td><td>${esc(c.periodo)}</td>
       <td class="acoes"><a class="mini" href="campanha.html?id=${esc(c.id)}" target="_blank" rel="noopener">Ver página</a>
-        <button class="mini" data-acao="editar" data-id="${esc(c.id)}">Editar</button>
-        <button class="mini perigo" data-acao="excluir" data-id="${esc(c.id)}">Excluir</button></td></tr>`).join('') + '</tbody>';
+        <button class="mini" data-acao="editar" data-id="${esc(c.id)}">Editar</button>${botoes}
+        <button class="mini perigo" data-acao="excluir" data-id="${esc(c.id)}">Excluir</button></td></tr>`;
+  const cab = '<thead><tr><th>Imagem</th><th>Campanha</th><th>Tipo</th><th>Período</th><th></th></tr></thead><tbody>';
+
+  $('k-lista').innerHTML = ativas.length ? cab + ativas.map(c => linha(c,
+    `<button class="mini k-encerrar" data-acao="encerrar" data-id="${esc(c.id)}">Encerrar</button>`,
+    periodoTerminou(c.fim, hojeISO()) ? '<div class="aviso">⚠ Período terminou — encerrar?</div>' : '')).join('') + '</tbody>'
+    : '<tr><td class="vazio">Nenhuma campanha ativa no site.</td></tr>';
+
+  $('k-lista-enc').innerHTML = encerradas.length ? cab + encerradas.map(c => linha(c,
+    `<button class="mini" data-acao="reabrir" data-id="${esc(c.id)}">Reabrir</button>`,
+    (c.premio_total == null && !c.premio_texto) ? '<div class="aviso">Sem total em prêmios — complete no Editar</div>' : '')).join('') + '</tbody>'
+    : '<tr><td class="vazio">Nenhuma campanha encerrada ainda.</td></tr>';
 }
 
 function previaCampanha() {
   $('kp-nome').textContent = $('k-nome').value.trim() || 'Nome da campanha';
   $('kp-tipo').textContent = $('k-tipo').value || 'Tipo';
   $('kp-periodo').textContent = $('k-periodo').value.trim() || 'Período';
+}
+
+// Ativa x encerrada: muda textos e o que é obrigatório
+function situacaoMudou() {
+  const enc = situacao() === 'encerrada';
+  ['k-tipo-opc', 'k-link-opc', 'k-img-opc'].forEach(id => $(id).hidden = !enc);
+  $('k-sub').textContent = enc ? 'Vai direto para o histórico de campanhas (não aparece no carrossel).' : 'A campanha aparece na página inicial assim que você salvar.';
+  if (!editando) $('k-salvar').textContent = enc ? 'Adicionar ao histórico' : 'Adicionar campanha';
+}
+
+// Período automático a partir dos meses (só se o campo estiver vazio ou ainda com o texto automático)
+let periodoAuto = '';
+function mesesMudaram() {
+  const novo = periodoDosMeses($('k-inicio').value, $('k-fim').value);
+  if (!$('k-periodo').value.trim() || $('k-periodo').value === periodoAuto) $('k-periodo').value = novo;
+  periodoAuto = novo;
+  previaCampanha();
 }
 
 const imagemDaPrevia = src => { $('k-previa').style.backgroundImage = src ? `url("${src}")` : IMG_PADRAO; };
@@ -248,71 +284,108 @@ async function escolherImagem() {
   if (!erros.length) imagemNova = file;
 }
 
+async function escolherLogo() {
+  const file = $('k-logo').files[0];
+  logoNovo = null;
+  $('k-logo-info').innerHTML = '';
+  if (!file) return;
+  // Para logo só valem formato e peso (as medidas do card não se aplicam)
+  const { erros } = conferirImagem({ largura: 600, altura: 880, bytes: file.size, tipo: file.type });
+  if (erros.length) { $('k-logo-info').innerHTML = erros.map(t => `<div class="k-erro">${esc(t)}</div>`).join(''); return; }
+  let medida;
+  try { medida = await medirImagem(file); }
+  catch { $('k-logo-info').innerHTML = '<div class="k-erro">Não consegui abrir esse arquivo como imagem.</div>'; return; }
+  $('k-logo-info').innerHTML = `<div class="k-logo-previa"><img src="${medida.src}" alt="Prévia do logo"></div>` +
+    (medida.altura > medida.largura ? '<div class="aviso">⚠ Este logo está em pé; no histórico ele vai ficar pequeno. Prefira a versão deitada.</div>' : '');
+  logoNovo = file;
+}
+
 function limparFormCampanha() {
-  editando = null; imagemNova = null;
+  editando = null; imagemNova = null; logoNovo = null; periodoAuto = '';
   $('k-form').reset();
-  $('k-img-avisos').innerHTML = '';
+  $('k-img-avisos').innerHTML = ''; $('k-logo-info').innerHTML = '';
   $('k-titulo').textContent = 'Adicionar campanha';
-  $('k-salvar').textContent = 'Adicionar campanha';
   $('k-cancelar').hidden = true;
+  situacaoMudou();
   imagemDaPrevia(null); previaCampanha();
-  document.querySelectorAll('#k-lista tr.k-editando').forEach(tr => tr.classList.remove('k-editando'));
+  document.querySelectorAll('#aba-campanhas tr.k-editando').forEach(tr => tr.classList.remove('k-editando'));
 }
 
 function editarCampanha(c) {
-  editando = c; imagemNova = null;
-  $('k-nome').value = c.nome; $('k-tipo').value = c.tipo; $('k-periodo').value = c.periodo; $('k-link').value = c.link;
+  limparFormCampanha();
+  editando = c;
+  document.querySelector(`input[name="k-sit"][value="${c.encerrada ? 'encerrada' : 'ativa'}"]`).checked = true;
+  $('k-nome').value = c.nome; $('k-tipo').value = c.tipo || ''; $('k-link').value = c.link || '';
+  $('k-inicio').value = mes(c.inicio); $('k-fim').value = mes(c.fim);
+  $('k-periodo').value = c.periodo; periodoAuto = periodoDosMeses(mes(c.inicio), mes(c.fim));
   $('k-descricao').value = c.descricao || ''; $('k-premiacao').value = c.premiacao || ''; $('k-como').value = c.como_participar || '';
-  $('k-imagem').value = '';
-  $('k-img-avisos').innerHTML = '<div class="aviso">A imagem atual será mantida. Escolha outra só se quiser trocar.</div>';
+  $('k-premio-total').value = c.premio_total != null ? fmtReais(c.premio_total).replace(/^R\$\s?/, '').replace(/,00$/, '') : '';
+  $('k-premio-texto').value = c.premio_texto || '';
+  $('k-img-avisos').innerHTML = c.imagem_url ? '<div class="aviso">A imagem atual será mantida. Escolha outra só se quiser trocar.</div>' : '';
+  if (c.logo_url) $('k-logo-info').innerHTML = `<div class="k-logo-previa"${/^#[0-9a-f]{3,8}$/i.test(c.logo_fundo || '') ? ` style="background:${c.logo_fundo}"` : ''}><img src="${esc(c.logo_url)}" alt="Logo atual"></div><small class="k-dica" style="margin:0">Logo atual (mantido se você não escolher outro).</small>`;
   $('k-titulo').textContent = 'Editar campanha';
   $('k-salvar').textContent = 'Salvar alterações';
   $('k-cancelar').hidden = false;
+  situacaoMudou();
   imagemDaPrevia(c.imagem_url); previaCampanha();
-  document.querySelectorAll('#k-lista tr').forEach(tr => tr.classList.toggle('k-editando', !!tr.querySelector(`button[data-id="${esc(c.id)}"]`)));
+  document.querySelectorAll('#aba-campanhas tr').forEach(tr => tr.classList.toggle('k-editando', !!tr.querySelector(`button[data-id="${esc(c.id)}"]`)));
   $('aba-campanhas').scrollIntoView({ behavior: 'smooth' });
 }
 
-// Apaga imagem do Storage; devolve false se não conseguiu (o arquivo ficou lá)
+// Apaga arquivo do Storage; devolve false se não conseguiu (o arquivo ficou lá)
 async function apagarImagem(caminho) {
   if (!caminho) return true;
   const { data, error } = await sb.storage.from(BUCKET).remove([caminho]);
   return !error && data?.length > 0;
 }
-const AVISO_IMG = ' (A imagem antiga não pôde ser apagada do armazenamento; isso não afeta o site.)';
+const AVISO_IMG = ' (Uma imagem antiga não pôde ser apagada do armazenamento; isso não afeta o site.)';
 
-async function enviarImagem(file) {
-  const caminho = `${crypto.randomUUID()}.${extensaoImagem(file.type)}`;
+async function enviarArquivo(file, prefixo = '') {
+  const caminho = `${prefixo}${crypto.randomUUID()}.${extensaoImagem(file.type)}`;
   const { error } = await sb.storage.from(BUCKET).upload(caminho, file, { contentType: file.type, cacheControl: '31536000' });
   if (error) throw new Error('Erro ao enviar a imagem: ' + error.message);
-  return { imagem_caminho: caminho, imagem_url: sb.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl };
+  return { caminho, url: sb.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl };
 }
 
 async function salvarCampanha(e) {
   e.preventDefault();
   const opcional = id => $(id).value.trim() || null;
-  const dados = { nome: $('k-nome').value.trim(), tipo: $('k-tipo').value, periodo: $('k-periodo').value.trim(), link: $('k-link').value.trim(),
-                  descricao: opcional('k-descricao'), premiacao: opcional('k-premiacao'), como_participar: opcional('k-como') };
-  const erros = campanhaValida(dados);
-  if (!editando && !imagemNova) erros.push($('k-imagem').files[0] ? 'A imagem escolhida não pode ser usada (veja o aviso em vermelho).' : 'Escolha a imagem do card.');
+  const enc = situacao() === 'encerrada';
+  const ini = $('k-inicio').value, fim = $('k-fim').value;
+  const dados = { nome: $('k-nome').value.trim(), tipo: $('k-tipo').value || null, periodo: $('k-periodo').value.trim(), link: opcional('k-link'),
+                  inicio: ini ? ini + '-01' : null, fim: fim ? fim + '-01' : null, encerrada: enc,
+                  descricao: opcional('k-descricao'), premiacao: opcional('k-premiacao'), como_participar: opcional('k-como'),
+                  premio_texto: opcional('k-premio-texto') };
+  const erros = campanhaValida({ ...dados, inicio: ini, fim });
+  const totalTxt = $('k-premio-total').value.trim();
+  dados.premio_total = totalTxt ? lerValor(totalTxt) : null;
+  if (totalTxt && dados.premio_total === null) erros.push('Total em prêmios: escreva só o valor, ex.: 15.000 ou 2.400,50.');
+  const temImagem = imagemNova || editando?.imagem_url;
+  if (!enc && !temImagem) erros.push($('k-imagem').files[0] ? 'A imagem escolhida não pode ser usada (veja o aviso em vermelho).' : 'Escolha a imagem do card.');
+  if ($('k-logo').files[0] && !logoNovo) erros.push('O logo escolhido não pode ser usado (veja o aviso em vermelho).');
   if (erros.length) return aviso('erro', erros.join(' '));
+  if (enc && !editando?.encerrada) dados.encerrada_em = new Date().toISOString();
+  if (!enc) dados.encerrada_em = null;
 
   $('k-salvar').disabled = true;
-  let img = null;
+  const enviados = [];
   try {
-    if (imagemNova) img = await enviarImagem(imagemNova);
-    const linha = img ? { ...dados, ...img } : dados;
+    if (imagemNova) { const a = await enviarArquivo(imagemNova); enviados.push(a.caminho); Object.assign(dados, { imagem_url: a.url, imagem_caminho: a.caminho }); }
+    if (logoNovo)   { const a = await enviarArquivo(logoNovo, 'logo-'); enviados.push(a.caminho); Object.assign(dados, { logo_url: a.url, logo_caminho: a.caminho, logo_fundo: null }); }
     const { error } = editando
-      ? await sb.from('campanhas').update(linha).eq('id', editando.id)
-      : await sb.from('campanhas').insert(linha);
+      ? await sb.from('campanhas').update(dados).eq('id', editando.id)
+      : await sb.from('campanhas').insert(dados);
     if (error) throw new Error('Erro ao salvar a campanha: ' + error.message);
-    // Trocou a imagem: apaga a antiga do Storage (se era nossa)
-    const apagou = !(editando && img) || await apagarImagem(editando.imagem_caminho);
-    aviso('ok', (editando ? `Campanha "${dados.nome}" atualizada.` : `Campanha "${dados.nome}" adicionada. Ela já aparece na página inicial.`) + (apagou ? '' : AVISO_IMG));
+    // Trocou imagem/logo: apaga o arquivo antigo do Storage (se era nosso)
+    let apagou = true;
+    if (editando && imagemNova) apagou = await apagarImagem(editando.imagem_caminho) && apagou;
+    if (editando && logoNovo) apagou = await apagarImagem(editando.logo_caminho) && apagou;
+    const msg = editando ? `Campanha "${dados.nome}" atualizada.` : enc ? `Campanha "${dados.nome}" adicionada ao histórico.` : `Campanha "${dados.nome}" adicionada. Ela já aparece na página inicial.`;
+    aviso('ok', msg + (apagou ? '' : AVISO_IMG));
     limparFormCampanha();
     carregarCampanhasAdmin();
   } catch (err) {
-    if (img) await apagarImagem(img.imagem_caminho);   // não deixa imagem solta
+    for (const c of enviados) await apagarImagem(c);   // não deixa imagem solta
     aviso('erro', err.message);
   } finally {
     $('k-salvar').disabled = false;
@@ -324,12 +397,36 @@ async function acaoCampanha(e) {
   if (!b) return;
   const c = campanhasCache.find(x => x.id === b.dataset.id);
   if (!c) return;
-  if (b.dataset.acao === 'editar') return editarCampanha(c);
-  if (!confirm(`Excluir a campanha "${c.nome}" (${c.tipo})? Ela sai da página inicial na hora.`)) return;
+  const acao = b.dataset.acao;
+  if (acao === 'editar') return editarCampanha(c);
+
+  if (acao === 'encerrar') {
+    if (!confirm(`Encerrar a campanha "${c.nome}"${c.tipo ? ` (${c.tipo})` : ''}?\n\nEla sai do carrossel da página inicial e vai para o Histórico de campanhas. Dá para reabrir depois.`)) return;
+    b.disabled = true;
+    const { error } = await sb.from('campanhas').update({ encerrada: true, encerrada_em: new Date().toISOString() }).eq('id', c.id);
+    if (error) { b.disabled = false; return aviso('erro', 'Não foi possível encerrar: ' + error.message); }
+    if (editando?.id === c.id) limparFormCampanha();
+    aviso('ok', `Campanha "${c.nome}" encerrada e enviada ao histórico.` +
+      (c.premio_total == null && !c.premio_texto ? ' Dica: use Editar para informar o total em prêmios e o logo da indústria, assim o histórico fica completo.' : ''));
+    return carregarCampanhasAdmin();
+  }
+
+  if (acao === 'reabrir') {
+    const falta = [!c.tipo && 'tipo', !c.link && 'link do manual', !c.imagem_url && 'imagem do card'].filter(Boolean);
+    if (falta.length) { aviso('erro', `Para voltar ao carrossel, a campanha precisa de: ${falta.join(', ')}. Clique em Editar, marque "Ativa no site" e complete.`); return; }
+    if (!confirm(`Reabrir a campanha "${c.nome}"? Ela volta para o carrossel da página inicial e sai do histórico.`)) return;
+    b.disabled = true;
+    const { error } = await sb.from('campanhas').update({ encerrada: false, encerrada_em: null }).eq('id', c.id);
+    if (error) { b.disabled = false; return aviso('erro', 'Não foi possível reabrir: ' + error.message); }
+    aviso('ok', `Campanha "${c.nome}" reaberta. Ela voltou para a página inicial.`);
+    return carregarCampanhasAdmin();
+  }
+
+  if (!confirm(`Excluir a campanha "${c.nome}"${c.tipo ? ` (${c.tipo})` : ''} de vez?\n\nEla some do site${c.encerrada ? ' e do histórico' : ''}. Para só tirar do carrossel e guardar no histórico, use Encerrar.`)) return;
   b.disabled = true;
   const { error } = await sb.from('campanhas').delete().eq('id', c.id);
   if (error) { b.disabled = false; return aviso('erro', 'Não foi possível excluir: ' + error.message); }
-  const apagou = await apagarImagem(c.imagem_caminho);
+  const apagou = (await apagarImagem(c.imagem_caminho)) && (await apagarImagem(c.logo_caminho));
   if (editando?.id === c.id) limparFormCampanha();
   aviso('ok', `Campanha "${c.nome}" excluída.` + (apagou ? '' : AVISO_IMG));
   carregarCampanhasAdmin();

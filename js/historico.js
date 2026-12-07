@@ -1,14 +1,24 @@
-// Histórico de campanhas: dados + montagem da página historico.html
-// Para incluir uma campanha nova, acrescente uma linha em CAMPANHAS (logo em img/industrias/).
-const CAMPANHAS = [
-  { industria: 'Baston',     logo: 'baston',    inicio: '2025-06', fim: '2025-08', periodo: 'Jun a Ago 2025', premio: 15000 },
-  { industria: 'ISDIN',      logo: 'isdin',     inicio: '2025-10', fim: '2025-12', periodo: 'Out a Dez 2025', premio: 2400 },
-  { industria: 'SC Johnson', logo: 'scjohnson', inicio: '2025-10', fim: '2025-12', periodo: 'Out a Dez 2025', premio: 2400 },
-  { industria: 'Dahuer',     logo: 'dahuer',    inicio: '2025-10', fim: '2025-12', periodo: 'Out a Dez 2025', premio: 15000, fundo: '#002d93' },
-  { industria: 'Amakha Paris', logo: 'amakha',  inicio: '2025-10', fim: '2025-12', periodo: 'Out a Dez 2025', premio: null, premioTexto: 'TVs Smart 43"', premioNota: 'para equipe e loja' },
-  { industria: 'Eurofarma',  logo: 'eurofarma', inicio: '2025-10', fim: '2025-12', periodo: 'Out a Dez 2025', premio: 2250 },
-  { industria: 'Eurofarma',  logo: 'eurofarma', inicio: '2026-03', fim: '2026-05', periodo: 'Mar a Mai 2026', premio: 15000 }
-];
+// Histórico de campanhas: as campanhas ENCERRADAS da tabela "campanhas" (Painel do administrador › Campanhas).
+// Para incluir uma campanha: no painel, "Encerrar" uma campanha ativa ou adicionar uma "Já encerrada".
+// Depende de: config.js (no navegador)
+
+// Linha do banco -> item do histórico
+function doBanco(c) {
+  const ehLogo = !!c.logo_url;
+  return {
+    industria: c.nome, inicio: String(c.inicio || '').slice(0, 7), fim: String(c.fim || '').slice(0, 7), periodo: c.periodo,
+    premio: c.premio_total != null ? Number(c.premio_total) : null, premioTexto: c.premio_texto || null,
+    logo: c.logo_url || c.imagem_url || null, ehLogo,
+    fundo: /^#[0-9a-f]{3,8}$/i.test(c.logo_fundo || '') ? c.logo_fundo : null, tipo: c.tipo || null
+  };
+}
+
+async function carregarHistorico() {
+  const r = await fetch(window.SUPABASE_URL + '/rest/v1/campanhas?select=nome,tipo,periodo,inicio,fim,premio_total,premio_texto,logo_url,logo_fundo,imagem_url' +
+    '&encerrada=is.true&order=inicio.desc', { headers: { apikey: window.SUPABASE_ANON_KEY } });
+  if (!r.ok) throw new Error('historico: ' + r.status);
+  return (await r.json()).map(doBanco);
+}
 
 function resumo(lista) {
   return {
@@ -30,13 +40,17 @@ function agrupar(lista) {
 const anos = lista => [...new Set(lista.map(c => c.inicio.slice(0, 4)))].sort().reverse();
 const reais = n => 'R$ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-if (typeof module !== 'undefined') module.exports = { CAMPANHAS, resumo, agrupar, anos, reais };
+if (typeof module !== 'undefined') module.exports = { doBanco, resumo, agrupar, anos, reais };
 
-if (typeof document !== 'undefined') (() => {
+if (typeof document !== 'undefined') (async () => {
   const $ = s => document.querySelector(s);
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const logo = c => `img/industrias/${c.logo}.webp`;
-  const hoje = new Date().toISOString().slice(0, 7);
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+  const fundo = c => c.fundo ? ` style="background:${c.fundo}"` : '';
+  const img = c => c.logo ? `<img src="${esc(c.logo)}" alt="${esc(c.industria)}" loading="lazy">` : `<b class="sem-logo">${esc(c.industria)}</b>`;
+  let CAMPANHAS = [];
+  try { CAMPANHAS = await carregarHistorico(); }
+  catch { $('#linha').innerHTML = '<li class="h-vazio">Não foi possível carregar o histórico agora. Atualize a página em instantes.</li>'; return; }
 
   /* ---------- Contadores ---------- */
   const r = resumo(CAMPANHAS);
@@ -57,8 +71,8 @@ if (typeof document !== 'undefined') (() => {
   CAMPANHAS.forEach(c => porIndustria.set(c.industria, [...(porIndustria.get(c.industria) || []), c]));
   $('#ind-grade').innerHTML = [...porIndustria].map(([nome, cs], i) => `
     <li class="ind rev" style="--d:${(i * .07).toFixed(2)}s">
-      <div class="ind-logo"${cs[0].fundo ? ` style="background:${cs[0].fundo}"` : ''}><img src="${logo(cs[0])}" alt="${nome}" loading="lazy"></div>
-      <b>${nome}</b>
+      <div class="ind-logo${cs.find(c => c.ehLogo) ? '' : ' capa'}"${fundo(cs.find(c => c.ehLogo) || cs[0])}>${img(cs.find(c => c.ehLogo) || cs[0])}</div>
+      <b>${esc(nome)}</b>
       <span>${cs.length} ${cs.length > 1 ? 'campanhas' : 'campanha'}</span>
     </li>`).join('');
 
@@ -69,18 +83,18 @@ if (typeof document !== 'undefined') (() => {
     const lista = ano === 'Todas' ? CAMPANHAS : CAMPANHAS.filter(c => c.inicio.startsWith(ano));
     linha.innerHTML = agrupar(lista).map(g => `
       <li class="h-grupo">
-        <div class="h-marca rev"><span class="h-ponto"></span><span class="h-periodo">${g.periodo}</span><small>${g.itens.length} ${g.itens.length > 1 ? 'campanhas' : 'campanha'}</small></div>
+        <div class="h-marca rev"><span class="h-ponto"></span><span class="h-periodo">${esc(g.periodo)}</span><small>${g.itens.length} ${g.itens.length > 1 ? 'campanhas' : 'campanha'}</small></div>
         <div class="h-cards">${g.itens.map((c, i) => `
           <article class="h-card rev" style="--d:${(i * .08).toFixed(2)}s">
-            <div class="h-logo"${c.fundo ? ` style="background:${c.fundo}"` : ''}><img src="${logo(c)}" alt="${c.industria}" loading="lazy"></div>
+            <div class="h-logo${c.ehLogo ? '' : ' capa'}"${fundo(c)}>${img(c)}</div>
             <div class="h-info">
-              <span class="h-status ${c.fim >= hoje ? 'ativa' : ''}">${c.fim >= hoje ? 'Em andamento' : 'Encerrada'}</span>
-              <h3>${c.industria}</h3>
-              <p class="h-premio">${c.premio ? `<b>${reais(c.premio)}</b><small>em prêmios</small>` : `<b class="txt">${c.premioTexto}</b><small>${c.premioNota || 'em prêmios'}</small>`}</p>
+              <span class="h-status">Encerrada${c.tipo ? ' · ' + esc(c.tipo) : ''}</span>
+              <h3>${esc(c.industria)}</h3>
+              ${c.premio ? `<p class="h-premio"><b>${reais(c.premio)}</b><small>em prêmios</small></p>` : c.premioTexto ? `<p class="h-premio"><b class="txt">${esc(c.premioTexto)}</b><small>em prêmios</small></p>` : ''}
             </div>
           </article>`).join('')}
         </div>
-      </li>`).join('');
+      </li>`).join('') || '<li class="h-vazio">Nenhuma campanha encerrada ainda.</li>';
     observar();
   }
   filtros.onclick = e => {
