@@ -90,7 +90,6 @@ if (typeof document !== 'undefined') (async () => {
             <div class="h-info">
               <span class="h-status">Encerrada${c.tipo ? ' · ' + esc(c.tipo) : ''}</span>
               <h3>${esc(c.industria)}</h3>
-              ${c.premio ? `<p class="h-premio"><b>${reais(c.premio)}</b><small>em prêmios</small></p>` : c.premioTexto ? `<p class="h-premio"><b class="txt">${esc(c.premioTexto)}</b><small>em prêmios</small></p>` : ''}
             </div>
           </article>`).join('')}
         </div>
