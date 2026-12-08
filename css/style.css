@@ -422,7 +422,7 @@ tr.k-editando td { background: #fff8db; }
 .h-numeros b { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--amarelo); font-variant-numeric: tabular-nums; }
 .h-numeros li > span { font-size: .82rem; opacity: .85; }
 .h-mascote { position: relative; justify-self: center; height: 440px; padding: 0; border: 0; background: none; cursor: pointer; animation: flutuar 6s ease-in-out infinite; filter: drop-shadow(0 30px 40px rgba(0,0,0,.35)); }
-.h-mascote img { height: 100%; width: auto; }
+.h-mascote img { height: 100%; width: auto; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
 .h-mascote:focus-visible { outline: 3px solid var(--aqua); outline-offset: 6px; border-radius: 24px; }
 .h-mascote.festa img { animation: pulo .9s cubic-bezier(.3,1.6,.5,1); }
 @keyframes pulo { 30% { transform: translateY(-36px) rotate(-6deg) scale(1.05); } 60% { transform: translateY(0) rotate(4deg); } }
