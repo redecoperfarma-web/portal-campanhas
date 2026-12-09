@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Área — Campanhas Coper</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209a">
+  <link rel="stylesheet" href="css/style.css?v=20261209b">
 </head>
 <body class="pf-body">
 <header class="pf-topo">
@@ -22,7 +22,11 @@
   <div id="msg" class="msg"></div>
 
   <section class="pf-perfil">
-    <div class="pf-avatar" id="avatar" aria-hidden="true">·</div>
+    <div class="pf-foto">
+      <div class="pf-avatar" id="avatar" aria-hidden="true">·</div>
+      <button type="button" class="pf-foto-btn" id="foto-btn" title="Trocar foto" aria-label="Trocar foto de perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <input type="file" id="foto-input" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
     <div class="pf-id">
       <p class="pf-eyebrow" id="tipo-conta">Minha conta</p>
       <h1 id="ola">Carregando…</h1>
@@ -40,9 +44,9 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=20261209a"></script>
-<script src="js/util.js?v=20261209a"></script>
-<script src="js/auth.js?v=20261209a"></script>
+<script src="js/config.js?v=20261209b"></script>
+<script src="js/util.js?v=20261209b"></script>
+<script src="js/auth.js?v=20261209b"></script>
 <script>
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,14 +70,64 @@
   const dado = (ico, rotulo, valor) => `<div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[ico]}</svg>${rotulo}</dt><dd>${esc(valor)}</dd></div>`;
   const iniciais = n => String(n).trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '·';
 
+  function mostrarAvatar(d, nome) {
+    const av = $('avatar');
+    av.classList.toggle('com-foto', !!d.foto_url);
+    av.innerHTML = d.foto_url ? `<img src="${esc(d.foto_url)}" alt="Foto de perfil">` : esc(iniciais(nome));
+  }
+
+  // Corta no centro em quadrado 400x400 e envia (fica leve, sempre em .webp)
+  function prepararFoto(arquivo) {
+    return new Promise((ok, falha) => {
+      const img = new Image(), url = URL.createObjectURL(arquivo);
+      img.onload = () => {
+        const lado = Math.min(img.width, img.height), c = document.createElement('canvas');
+        c.width = c.height = 400;
+        c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 400, 400);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? ok(b) : falha(new Error('imagem')), 'image/webp', 0.85);
+      };
+      img.onerror = () => falha(new Error('imagem'));
+      img.src = url;
+    });
+  }
+
+  let contaAtual = null;
+  async function enviarFoto(arquivo) {
+    const msg = $('msg');
+    try {
+      if (!arquivo) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) return mostrar(msg, 'erro', 'Use uma foto JPG, PNG ou WebP.');
+      $('foto-btn').disabled = true;
+      const blob = await prepararFoto(arquivo);
+      const uid = (await sb.auth.getSession()).data.session.user.id;
+      const caminho = uid + '/avatar.webp';
+      const { error: e1 } = await sb.storage.from('fotos').upload(caminho, blob, { upsert: true, contentType: 'image/webp' });
+      if (e1) throw e1;
+      const url = sb.storage.from('fotos').getPublicUrl(caminho).data.publicUrl + '?v=' + Date.now();
+      const tabela = contaAtual.tipo === 'balconista' ? 'balconistas' : 'lojas';
+      const { error: e2 } = await sb.from(tabela).update({ foto_url: url }).eq('id', uid);
+      if (e2) throw e2;
+      contaAtual.dados.foto_url = url;
+      mostrarAvatar(contaAtual.dados, contaAtual.tipo === 'balconista' ? contaAtual.dados.nome : contaAtual.dados.razao_social);
+      mostrar(msg, 'ok', 'Foto atualizada!');
+    } catch (e) {
+      mostrar(msg, 'erro', 'Não foi possível salvar a foto agora. Tente outra imagem ou fale com a equipe da rede.');
+    } finally { $('foto-btn').disabled = false; $('foto-input').value = ''; }
+  }
+  $('foto-btn').addEventListener('click', () => $('foto-input').click());
+  $('avatar').addEventListener('click', () => $('foto-input').click());
+  $('foto-input').addEventListener('change', e => enviarFoto(e.target.files[0]));
+
   function mostrarDados(conta) {
+    contaAtual = conta;
     const d = conta.dados;
     if (conta.tipo === 'balconista') {
-      $('ola').textContent = d.nome; $('avatar').textContent = iniciais(d.nome); $('tipo-conta').textContent = 'Balconista · Equipes';
+      $('ola').textContent = d.nome; mostrarAvatar(d, d.nome); $('tipo-conta').textContent = 'Balconista · Equipes';
       $('info').innerHTML = dado('mail', 'E-mail', d.email) + dado('id', 'CPF', mascararCpf(d.cpf)) +
         dado('loja', 'CNPJ da loja', fmtCnpj(d.cnpj_loja)) + dado('zap', 'WhatsApp', fmtTel(d.whatsapp));
     } else {
-      $('ola').textContent = d.razao_social; $('avatar').textContent = iniciais(d.razao_social); $('tipo-conta').textContent = 'Loja associada · Lojas';
+      $('ola').textContent = d.razao_social; mostrarAvatar(d, d.razao_social); $('tipo-conta').textContent = 'Loja associada · Lojas';
       $('info').innerHTML = dado('user', 'Responsável', d.responsavel) + dado('id', 'CNPJ', fmtCnpj(d.cnpj)) +
         dado('zap', 'WhatsApp', fmtTel(d.whatsapp)) + dado('mail', 'E-mail de contato', d.email);
     }
@@ -104,6 +158,12 @@
     (data || []).forEach(c => { if (c.logo_url && !m.has(c.nome.toUpperCase())) m.set(c.nome.toUpperCase(), c); });
     return m;
   }
+  // Valor em R$ do prêmio: usa a coluna "valor"; se vier vazia, procura "R$ 200,00" no texto do prêmio
+  const valorDe = p => {
+    if (p.valor !== null && p.valor !== undefined) return Number(p.valor);
+    const m = String(p.premio || '').match(/R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/i);
+    return m ? lerValor(m[1]) : null;
+  };
   const premioTxt = p => p.valor !== null ? fmtReais(Number(p.valor)) : esc(p.premio);
 
   // Histórico de prêmios (a função do banco só devolve os prêmios de quem está logado e aprovado)
@@ -111,18 +171,19 @@
     const { data: lista, error } = await sb.rpc('meus_premios');
     const s = $('premios'); s.hidden = false;
     if (error) { s.innerHTML = '<div class="premios-vazio">Não foi possível carregar seus prêmios agora.</div>'; return; }
-    const total = totalEmDinheiro(lista.map(p => ({ valor: p.valor === null ? null : Number(p.valor) })));
+    const total = totalEmDinheiro(lista.map(p => ({ valor: valorDe(p) })));
+    const semValor = lista.filter(p => valorDe(p) === null).length;
     const grupos = new Map();
     lista.forEach(p => grupos.set(p.campanha, [...(grupos.get(p.campanha) || []), p]));
     const k = $('kpis'); k.hidden = false;
     k.innerHTML = `
-      <div class="pf-kpi destaque"><span>Total em prêmios</span><b>${total > 0 ? fmtReais(total) : '—'}</b></div>
+      <div class="pf-kpi destaque"><span>Total em prêmios</span><b>${total > 0 ? fmtReais(total) : '—'}</b>${semValor ? `<small>${total > 0 ? '+ ' : ''}${semValor} ${semValor > 1 ? 'prêmios' : 'prêmio'} em produto/serviço, sem valor em dinheiro</small>` : ''}</div>
       <div class="pf-kpi"><span>Prêmios recebidos</span><b>${lista.length}</b></div>
       <div class="pf-kpi"><span>Indústrias</span><b>${grupos.size}</b></div>`;
     if (!lista.length) { s.innerHTML = '<h2>Meus prêmios</h2><div class="premios-vazio">Você ainda não foi sorteado. Continue participando! 🍀</div>'; return; }
     const logos = await logosPorNome().catch(() => new Map());
     s.innerHTML = '<h2>Meus prêmios <small>por indústria</small></h2><div class="pf-grade">' + [...grupos].map(([nome, ps]) => {
-      const sub = totalEmDinheiro(ps.map(p => ({ valor: p.valor === null ? null : Number(p.valor) })));
+      const sub = totalEmDinheiro(ps.map(p => ({ valor: valorDe(p) })));
       const lg = logos.get(nome.toUpperCase());
       const marca = lg ? `<span class="pf-logo" style="background:${/^#[0-9a-f]{3,8}$/i.test(lg.logo_fundo || '') ? lg.logo_fundo : '#fff'}"><img src="${esc(lg.logo_url)}" alt=""></span>`
                        : `<span class="pf-logo letra">${esc(nome[0])}</span>`;

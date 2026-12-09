@@ -352,6 +352,13 @@ tr.k-editando td { background: #fff8db; }
 .pf-dados dt { display: flex; align-items: center; gap: 8px; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
 .pf-dados dt svg { width: 16px; height: 16px; color: var(--azul); flex: none; }
 .pf-dados dd { font-weight: 600; font-size: .95rem; padding-left: 24px; overflow-wrap: anywhere; }
+.pf-foto { position: relative; flex: none; }
+.pf-avatar { cursor: pointer; overflow: hidden; }
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-foto-btn { position: absolute; right: 4px; bottom: 6px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; background: var(--amarelo); color: #1a1400; display: grid; place-items: center; box-shadow: 0 8px 18px -8px rgba(6,35,74,.6); transition: transform .2s; }
+.pf-foto-btn:hover { transform: scale(1.08); } .pf-foto-btn:disabled { opacity: .6; cursor: wait; }
+.pf-foto-btn svg { width: 20px; height: 20px; }
+.pf-kpi small { display: block; margin-top: 6px; font-size: .74rem; font-weight: 600; opacity: .85; }
 .pf-mascote { position: absolute; right: 8px; bottom: -6px; height: 88%; width: auto; opacity: .95; pointer-events: none; }
 .pf-kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
 .pf-kpi { background: #fff; border: 1px solid #e0ebf6; border-radius: 22px; padding: 20px 24px; }
