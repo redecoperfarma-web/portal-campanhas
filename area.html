@@ -5,40 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Área — Campanhas Coper</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261207a">
+  <link rel="stylesheet" href="css/style.css?v=20261209a">
 </head>
-<body>
-<div class="auth">
-  <aside class="auth-lado">
-    <a href="index.html"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper"></a>
-    <div>
-      <h2>Sua área de <span class="serif">campanhas.</span></h2>
-      <ul class="beneficios">
-        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8c-1.5-3-5-4-5-1.5S9.5 8 12 8zM12 8c1.5-3 5-4 5-1.5S14.5 8 12 8z"/></svg></i>Histórico dos seus prêmios</li>
-        <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.5 5 11V6z"/><path d="M9 11.8l2.1 2.1L15.4 9.6"/></svg></i>Situação do seu cadastro</li>
-      </ul>
-    </div>
-    <img class="mascote-area" src="img/mascote/acenando.webp" alt="" width="785" height="1000">
-    <a class="voltar-link" href="#" id="sair">Sair da conta →</a>
-  </aside>
+<body class="pf-body">
+<header class="pf-topo">
+  <a href="index.html"><img class="logo" src="https://static.tildacdn.ink/tild3664-3634-4330-a337-326530613534/logo_campanha_de_ven.png" alt="Campanhas Coper"></a>
+  <nav class="pf-nav">
+    <a href="index.html#campanhas">Campanhas</a>
+    <a href="historico.html">Histórico</a>
+    <a href="admin.html" id="link-admin" hidden>Painel admin</a>
+    <a href="#" id="sair" class="pf-sair">Sair</a>
+  </nav>
+</header>
 
-  <main class="auth-form">
-    <div class="form-card">
+<main class="pf-pagina">
+  <div id="msg" class="msg"></div>
+
+  <section class="pf-perfil">
+    <div class="pf-avatar" id="avatar" aria-hidden="true">·</div>
+    <div class="pf-id">
+      <p class="pf-eyebrow" id="tipo-conta">Minha conta</p>
       <h1 id="ola">Carregando…</h1>
-      <p class="sub">Situação do cadastro: <span id="selo" class="selo-status pendente">…</span></p>
-      <div id="msg" class="msg"></div>
-      <a class="btn btn-branco" id="link-admin" href="admin.html" hidden style="margin-bottom:18px">Painel do administrador <span class="seta">→</span></a>
-      <section id="premios" hidden></section>
-      <div class="painel-info" id="info"></div>
-      <a class="btn btn-amarelo" href="index.html#campanhas">Ver campanhas <span class="seta">→</span></a>
+      <span id="selo" class="selo-status pendente">…</span>
+      <dl class="pf-dados" id="info"></dl>
     </div>
-  </main>
-</div>
+    <img class="pf-mascote" src="img/mascote/acenando.webp" alt="" width="785" height="1000">
+  </section>
+
+  <section class="pf-kpis" id="kpis" hidden></section>
+
+  <section class="pf-premios" id="premios" hidden></section>
+
+  <a class="btn btn-amarelo pf-cta" href="index.html#campanhas">Ver campanhas <span class="seta">→</span></a>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=20261207a"></script>
-<script src="js/util.js?v=20261207a"></script>
-<script src="js/auth.js?v=20261207a"></script>
+<script src="js/config.js?v=20261209a"></script>
+<script src="js/util.js?v=20261209a"></script>
+<script src="js/auth.js?v=20261209a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -52,23 +56,26 @@
     return null;
   }
 
+  const ICO = {
+    mail: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
+    id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.6 2-2.4 3-2.4s2.4.8 3 2.4M15 10h3M15 14h3"/>',
+    loja: '<path d="M4 9l1-5h14l1 5"/><path d="M4 9a2.5 2.5 0 005 0 2.5 2.5 0 006 0 2.5 2.5 0 005 0"/><path d="M5 12v8h14v-8"/>',
+    zap: '<path d="M5 20l1.3-4A8 8 0 1112 20a8 8 0 01-3.800-1z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'
+  };
+  const dado = (ico, rotulo, valor) => `<div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[ico]}</svg>${rotulo}</dt><dd>${esc(valor)}</dd></div>`;
+  const iniciais = n => String(n).trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '·';
+
   function mostrarDados(conta) {
     const d = conta.dados;
     if (conta.tipo === 'balconista') {
-      $('ola').textContent = 'Olá, ' + d.nome.split(' ')[0] + '!';
-      $('info').innerHTML = `
-        <div><b>E-mail</b>${esc(d.email)}</div>
-        <div><b>CPF</b>${mascararCpf(d.cpf)}</div>
-        <div><b>CNPJ da loja</b>${fmtCnpj(d.cnpj_loja)}</div>
-        <div><b>WhatsApp</b>${esc(fmtTel(d.whatsapp))}</div>`;
+      $('ola').textContent = d.nome; $('avatar').textContent = iniciais(d.nome); $('tipo-conta').textContent = 'Balconista · Equipes';
+      $('info').innerHTML = dado('mail', 'E-mail', d.email) + dado('id', 'CPF', mascararCpf(d.cpf)) +
+        dado('loja', 'CNPJ da loja', fmtCnpj(d.cnpj_loja)) + dado('zap', 'WhatsApp', fmtTel(d.whatsapp));
     } else {
-      $('ola').textContent = 'Olá, ' + d.responsavel.split(' ')[0] + '!';
-      $('info').innerHTML = `
-        <div><b>Loja</b>${esc(d.razao_social)}</div>
-        <div><b>CNPJ</b>${fmtCnpj(d.cnpj)}</div>
-        <div><b>Responsável</b>${esc(d.responsavel)}</div>
-        <div><b>WhatsApp</b>${esc(fmtTel(d.whatsapp))}</div>
-        <div><b>E-mail de contato</b>${esc(d.email)}</div>`;
+      $('ola').textContent = d.razao_social; $('avatar').textContent = iniciais(d.razao_social); $('tipo-conta').textContent = 'Loja associada · Lojas';
+      $('info').innerHTML = dado('user', 'Responsável', d.responsavel) + dado('id', 'CNPJ', fmtCnpj(d.cnpj)) +
+        dado('zap', 'WhatsApp', fmtTel(d.whatsapp)) + dado('mail', 'E-mail de contato', d.email);
     }
   }
 
@@ -90,22 +97,40 @@
     if (st === 'aprovado') mostrarPremios();
   })();
 
+  // Logos das indústrias (campanhas cadastradas no painel); sem logo, aparece a inicial
+  async function logosPorNome() {
+    const { data } = await sb.from('campanhas').select('nome,logo_url,logo_fundo,imagem_url');
+    const m = new Map();
+    (data || []).forEach(c => { if (c.logo_url && !m.has(c.nome.toUpperCase())) m.set(c.nome.toUpperCase(), c); });
+    return m;
+  }
+  const premioTxt = p => p.valor !== null ? fmtReais(Number(p.valor)) : esc(p.premio);
+
   // Histórico de prêmios (a função do banco só devolve os prêmios de quem está logado e aprovado)
   async function mostrarPremios() {
     const { data: lista, error } = await sb.rpc('meus_premios');
     const s = $('premios'); s.hidden = false;
     if (error) { s.innerHTML = '<div class="premios-vazio">Não foi possível carregar seus prêmios agora.</div>'; return; }
     const total = totalEmDinheiro(lista.map(p => ({ valor: p.valor === null ? null : Number(p.valor) })));
-    s.innerHTML = `
-      <div class="premios-topo"><h2>Meus prêmios</h2>${total > 0 ? `<span class="total">Total: ${fmtReais(total)}</span>` : ''}</div>
-      ${lista.length ? lista.map(p => `
-        <div class="premio-item">
-          <span class="quando">${fmtData(p.data_sorteio)}</span>
-          <span class="camp">${esc(p.campanha)}</span>
-          <span class="valor">${p.valor !== null ? fmtReais(Number(p.valor)) : esc(p.premio)}</span>
-          <span class="det">${p.posicao}º lugar · nº da sorte ${esc(p.numero_sorte)}</span>
-        </div>`).join('')
-      : '<div class="premios-vazio">Você ainda não foi sorteado. Continue participando! 🍀</div>'}`;
+    const grupos = new Map();
+    lista.forEach(p => grupos.set(p.campanha, [...(grupos.get(p.campanha) || []), p]));
+    const k = $('kpis'); k.hidden = false;
+    k.innerHTML = `
+      <div class="pf-kpi destaque"><span>Total em prêmios</span><b>${total > 0 ? fmtReais(total) : '—'}</b></div>
+      <div class="pf-kpi"><span>Prêmios recebidos</span><b>${lista.length}</b></div>
+      <div class="pf-kpi"><span>Indústrias</span><b>${grupos.size}</b></div>`;
+    if (!lista.length) { s.innerHTML = '<h2>Meus prêmios</h2><div class="premios-vazio">Você ainda não foi sorteado. Continue participando! 🍀</div>'; return; }
+    const logos = await logosPorNome().catch(() => new Map());
+    s.innerHTML = '<h2>Meus prêmios <small>por indústria</small></h2><div class="pf-grade">' + [...grupos].map(([nome, ps]) => {
+      const sub = totalEmDinheiro(ps.map(p => ({ valor: p.valor === null ? null : Number(p.valor) })));
+      const lg = logos.get(nome.toUpperCase());
+      const marca = lg ? `<span class="pf-logo" style="background:${/^#[0-9a-f]{3,8}$/i.test(lg.logo_fundo || '') ? lg.logo_fundo : '#fff'}"><img src="${esc(lg.logo_url)}" alt=""></span>`
+                       : `<span class="pf-logo letra">${esc(nome[0])}</span>`;
+      return `<article class="pf-ind">
+        <header>${marca}<div><h3>${esc(nome)}</h3><small>${ps.length} ${ps.length > 1 ? 'prêmios' : 'prêmio'}${sub > 0 ? ' · ' + fmtReais(sub) : ''}</small></div></header>
+        <ul>${ps.map(p => `<li><div><b>${premioTxt(p)}</b><small>${p.posicao}º lugar · nº da sorte ${esc(p.numero_sorte)}</small></div><time>${fmtData(p.data_sorteio)}</time></li>`).join('')}</ul>
+      </article>`;
+    }).join('') + '</div>';
   }
 
   $('sair').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
