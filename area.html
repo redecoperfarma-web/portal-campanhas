@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha Área — Campanhas Coper</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261209b">
+  <link rel="stylesheet" href="css/style.css?v=20261210a">
 </head>
 <body class="pf-body">
 <header class="pf-topo">
@@ -41,12 +41,18 @@
   <section class="pf-premios" id="premios" hidden></section>
 
   <a class="btn btn-amarelo pf-cta" href="index.html#campanhas">Ver campanhas <span class="seta">→</span></a>
+
+  <section class="pf-ativas" id="ativas" hidden>
+    <h2>Campanhas ativas</h2>
+    <div class="ca-grade" id="ca-grade"></div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=20261209b"></script>
-<script src="js/util.js?v=20261209b"></script>
-<script src="js/auth.js?v=20261209b"></script>
+<script src="js/config.js?v=20261210a"></script>
+<script src="js/util.js?v=20261210a"></script>
+<script src="js/auth.js?v=20261210a"></script>
+<script src="js/campanhas.js?v=20261210a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -193,6 +199,25 @@
       </article>`;
     }).join('') + '</div>';
   }
+
+  // Campanhas ativas: cards compactos; cada um abre a página da campanha
+  (async () => {
+    const httpsOk = u => /^https:\/\//i.test(u || '') ? u : null;
+    try {
+      const lista = await carregarCampanhas();
+      if (!lista.length) return;
+      $('ca-grade').innerHTML = lista.map(c => {
+        const img = httpsOk(c.img);
+        const miolo = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : esc(String(c.nome || '?')[0]);
+        return `<a class="ca-card" href="campanha.html?id=${encodeURIComponent(c.id)}">
+          <span class="ca-thumb">${miolo}</span>
+          <span class="ca-info"><b>${esc(c.nome)}</b><small>${esc(c.tipo || 'Campanha')} · ${esc(c.periodo || '')}</small></span>
+          <span class="ca-seta" aria-hidden="true">→</span>
+        </a>`;
+      }).join('');
+      $('ativas').hidden = false;
+    } catch { /* sem campanhas na seção se o banco não responder */ }
+  })();
 
   $('sair').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = 'index.html'; });
 </script>
