@@ -672,3 +672,17 @@ tr.k-editando td { background: #fff8db; }
   .painel-filtros label { max-width: 100%; }
   .s-acoes { flex-wrap: wrap; }
 }
+
+/* Minha área › Meus números da sorte */
+.pf-numeros { margin-top: 34px; }
+.pf-numeros h2 { font-size: 1.4rem; }
+.pf-numeros-sub { color: var(--suave); margin: 4px 0 14px; }
+.pf-num { background: #fff; border: 1px solid #e0ebf6; border-radius: 22px; margin-bottom: 10px; overflow: hidden; }
+.pf-num summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 16px 20px; cursor: pointer; list-style: none; }
+.pf-num summary::-webkit-details-marker { display: none; }
+.pf-num summary::after { content: ''; flex: none; margin: 0 4px 0 auto; width: 9px; height: 9px; border-right: 2.5px solid var(--azul); border-bottom: 2.5px solid var(--azul); transform: rotate(-45deg); transition: transform .2s; }
+.pf-num[open] summary::after { transform: rotate(45deg); }
+.pf-num summary span { font-size: .78rem; font-weight: 700; color: var(--suave); background: #e5eef7; border-radius: 99px; padding: 3px 10px; }
+.pf-num summary strong { color: var(--azul); }
+.pf-num-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; padding: 4px 20px 20px; max-height: 340px; overflow: auto; }
+.pf-num-grade span { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: .85rem; text-align: center; background: #f3f8fc; border-radius: 10px; padding: 6px 4px; color: var(--navy); }

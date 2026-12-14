@@ -40,6 +40,8 @@
 
   <section class="pf-premios" id="premios" hidden></section>
 
+  <section class="pf-numeros" id="numeros" hidden></section>
+
   <section class="pf-ativas" id="ativas" hidden>
     <h2>Campanhas ativas</h2>
     <div class="ca-grade" id="ca-grade"></div>
@@ -150,9 +152,9 @@
     mostrarDados(conta);
     const st = conta.dados.status;
     $('selo').textContent = st; $('selo').className = 'selo-status ' + st;
-    if (st === 'pendente') mostrar($('msg'), 'ok', 'Seu cadastro está em análise. Assim que for aprovado, seus prêmios aparecem aqui.');
+    if (st === 'pendente') mostrar($('msg'), 'ok', 'Seu cadastro está em análise. Assim que for aprovado, seus prêmios e números da sorte aparecem aqui.');
     if (st === 'recusado') mostrar($('msg'), 'erro', 'Seu cadastro não foi aprovado. Fale com a equipe da rede.');
-    if (st === 'aprovado') mostrarPremios();
+    if (st === 'aprovado') { mostrarPremios(); mostrarNumeros(); }
   })();
 
   // Logos das indústrias (campanhas cadastradas no painel); sem logo, aparece a inicial
@@ -196,6 +198,20 @@
         <ul>${ps.map(p => `<li><div><b>${premioTxt(p)}</b><small>${p.posicao}º lugar · nº da sorte ${esc(p.numero_sorte)}</small></div><time>${fmtData(p.data_sorteio)}</time></li>`).join('')}</ul>
       </article>`;
     }).join('') + '</div>';
+  }
+
+  // Números da sorte das rodadas abertas (a função do banco só devolve os de quem está logado e aprovado)
+  async function mostrarNumeros() {
+    const { data: lista, error } = await sb.rpc('meus_numeros');
+    if (error || !lista || !lista.length) return;
+    const s = $('numeros'); s.hidden = false;
+    s.innerHTML = '<h2>Meus números da sorte</h2><p class="pf-numeros-sub">Cada número é um cupom. Boa sorte! 🍀</p>' + lista.map(r => {
+      const n = r.codigos.length;
+      return `<details class="pf-num">
+        <summary><b>${esc(r.campanha)}</b><span>${esc(r.tipo)}</span><strong>${n.toLocaleString('pt-BR')} ${n > 1 ? 'números' : 'número'} da sorte</strong></summary>
+        <div class="pf-num-grade">${r.codigos.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+      </details>`;
+    }).join('');
   }
 
   // Campanhas ativas: cards compactos; cada um abre a página da campanha
