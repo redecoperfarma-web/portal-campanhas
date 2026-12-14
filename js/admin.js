@@ -18,9 +18,7 @@ async function iniciarAdmin() {
 
   document.querySelectorAll('#abas button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x === b));
-    $('aba-cadastros').hidden = b.dataset.aba !== 'cadastros';
-    $('aba-ganhadores').hidden = b.dataset.aba !== 'ganhadores';
-    $('aba-campanhas').hidden = b.dataset.aba !== 'campanhas';
+    document.querySelectorAll('section.painel').forEach(sec => { sec.hidden = sec.id !== 'aba-' + b.dataset.aba; });
     $('msg').className = 'msg';
   }));
 
@@ -48,6 +46,7 @@ async function iniciarAdmin() {
   carregarEnvios();
   imagemDaPrevia(null);
   carregarCampanhasAdmin();
+  iniciarSorteio();
 }
 
 // ------------------------------------------------------------ CADASTROS
