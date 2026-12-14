@@ -43,6 +43,14 @@ function classificarAbas(abas) {
   return r;
 }
 
+// Quantidade de cupons: só número inteiro (aceita "1.200"); vazio = 0; qualquer outra coisa = null (erro)
+function lerCupons(v) {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : null;
+  const t = String(v ?? '').trim();
+  if (!t) return 0;
+  return /^\d{1,3}(\.\d{3})+$|^\d+$/.test(t) ? Number(t.replace(/\./g, '')) : null;
+}
+
 // Linhas de uma aba -> participantes (cada um com sua quantidade de cupons) e erros por linha
 function processarCupons(linhas, tipo) {
   const participantes = [], erros = [];
@@ -64,8 +72,9 @@ function processarCupons(linhas, tipo) {
     const cnpj = US.documento(r.cnpj, 14);
     if (!cnpj) motivos.push('CNPJ faltando');
     else if (!US.cnpjValido(cnpj)) motivos.push('CNPJ inválido');
-    const cupons = parseInt(String(r.cupons ?? '').replace(/\D/g, ''), 10);
-    if (!(cupons > 0)) motivos.push('CUPONS vazio ou zero');
+    const cupons = lerCupons(r.cupons);
+    if (cupons === null) motivos.push('CUPONS inválido');
+    else if (!(cupons > 0)) motivos.push('CUPONS vazio ou zero');
     if (motivos.length) { motivos.forEach(motivo => erros.push({ linha, motivo })); return; }
     participantes.push({
       tipo, cpf, cnpj,
@@ -132,8 +141,8 @@ function sortear(pool, qtd, aleatorio = inteiroSeguro) {
   return a.slice(0, qtd).map((n, i) => ({ ...n, posicao: i + 1 }));
 }
 
-// "08368815916" -> "083.***.***-16"
-const mascararCpfMeio = cpf => `${cpf.slice(0, 3)}.***.***-${cpf.slice(9)}`;
+// "08368815916" -> "***.***.***-16" (vai para a imagem pública: o nº da sorte já identifica o ganhador)
+const mascararCpfPublico = cpf => `***.***.***-${cpf.slice(9)}`;
 
 const linhasExcelCompleto = numeros => numeros.map(n => ({
   'Nº da sorte': n.codigo, 'Tipo': n.tipo, 'Categoria': n.categoria, 'Nome': n.nome || '',
@@ -148,5 +157,5 @@ const linhasExcelGanhadores = ganhadores => ganhadores.map(g => ({
 
 if (typeof module !== 'undefined') module.exports = {
   lerAbas, classificarAbas, processarCupons, sugerirLetra, letraValida, resumo,
-  inteiroSeguro, gerarNumeros, sortear, mascararCpfMeio, linhasExcelCompleto, linhasExcelGanhadores,
+  inteiroSeguro, gerarNumeros, sortear, mascararCpfPublico, linhasExcelCompleto, linhasExcelGanhadores,
 };

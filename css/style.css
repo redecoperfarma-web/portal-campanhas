@@ -606,6 +606,8 @@ tr.k-editando td { background: #fff8db; }
 .s-rodada-item:hover, .s-rodada-item.on { border-color: var(--navy); box-shadow: 0 8px 20px -12px rgba(6,35,74,.5); }
 .s-rodada-item.on { background: var(--navy); color: #fff; }
 .s-rodada-item.on span { color: #c9d8ea; }
+.s-incompleta { font-style: normal; font-size: .72rem; font-weight: 800; color: #a11; background: #fdecec; border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
+#s-sortear:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
 .s-rodada { margin-top: 22px; padding-top: 22px; border-top: 1.5px dashed #cfdeed; }
 .s-rodada-topo { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
 .s-acoes { display: flex; gap: 6px; align-items: center; }

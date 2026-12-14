@@ -5,16 +5,20 @@
 -- ============================================================
 
 -- 1) Rodada = uma planilha de cupons enviada pelo painel (uma letra por rodada aberta)
+--    'gravando' = números ainda sendo gravados (ninguém vê, não dá para sortear); 'aberta' = pronta
 create table if not exists public.rodadas (
   id           uuid primary key default gen_random_uuid(),
   campanha     text not null check (length(trim(campanha)) > 0),
   letra        text not null check (letra ~ '^[A-Z]{1,2}$'),
   arquivo_nome text,
-  situacao     text not null default 'aberta' check (situacao in ('aberta','encerrada')),
+  situacao     text not null default 'gravando',
   criado_por   uuid default auth.uid() references auth.users(id) on delete set null,
   criado_em    timestamptz not null default now()
 );
-create unique index if not exists rodadas_letra_aberta on public.rodadas (letra) where situacao = 'aberta';
+alter table public.rodadas drop constraint if exists rodadas_situacao_check;
+alter table public.rodadas add constraint rodadas_situacao_check check (situacao in ('gravando','aberta','encerrada'));
+drop index if exists public.rodadas_letra_aberta;
+create unique index rodadas_letra_aberta on public.rodadas (letra) where situacao in ('gravando','aberta');
 
 -- 2) Números da sorte: um por cupom, ligados ao CPF (Equipes) ou ao CNPJ (Lojas), com ou sem cadastro
 create table if not exists public.numeros_sorte (
@@ -50,19 +54,42 @@ create table if not exists public.resultados_sorteio (
   valor        numeric(12,2),
   criado_em    timestamptz not null default now()
 );
+create unique index if not exists resultados_posicao_unica on public.resultados_sorteio (rodada_id, tipo, categoria, posicao);
+
+-- 3b) Registro de TODOS os sorteios feitos (inclusive os refeitos com "Sortear de novo"), para provar a lisura.
+--     Fica guardado mesmo depois de encerrar a rodada (não apaga junto).
+create table if not exists public.sorteios_log (
+  id         uuid primary key default gen_random_uuid(),
+  rodada_id  uuid,
+  campanha   text not null,
+  tipo       text not null,
+  categoria  text not null,
+  concorrendo int not null,
+  codigos    text[] not null,
+  feito_por  uuid default auth.uid() references auth.users(id) on delete set null,
+  feito_em   timestamptz not null default now()
+);
 
 -- 4) Segurança: só o administrador lê e escreve direto nestas tabelas.
 alter table public.rodadas            enable row level security;
 alter table public.numeros_sorte      enable row level security;
 alter table public.resultados_sorteio enable row level security;
+alter table public.sorteios_log       enable row level security;
 drop policy if exists "admin rodadas"    on public.rodadas;
 drop policy if exists "admin numeros"    on public.numeros_sorte;
 drop policy if exists "admin resultados" on public.resultados_sorteio;
+drop policy if exists "admin ve log"     on public.sorteios_log;
+drop policy if exists "admin grava log"  on public.sorteios_log;
 create policy "admin rodadas"    on public.rodadas            for all using (public.is_admin()) with check (public.is_admin());
 create policy "admin numeros"    on public.numeros_sorte      for all using (public.is_admin()) with check (public.is_admin());
 create policy "admin resultados" on public.resultados_sorteio for all using (public.is_admin()) with check (public.is_admin());
-revoke all on public.rodadas, public.numeros_sorte, public.resultados_sorteio from anon;
+-- o registro só recebe linhas novas: ninguém edita nem apaga
+create policy "admin ve log"     on public.sorteios_log for select using (public.is_admin());
+create policy "admin grava log"  on public.sorteios_log for insert with check (public.is_admin());
+revoke all on public.rodadas, public.numeros_sorte, public.resultados_sorteio, public.sorteios_log from anon;
 grant select, insert, update, delete on public.rodadas, public.numeros_sorte, public.resultados_sorteio to authenticated;
+revoke update, delete on public.sorteios_log from authenticated;
+grant select, insert on public.sorteios_log to authenticated;
 
 -- 5) Meus números: só os de quem está logado e APROVADO (mesma regra de meus_premios).
 --    Uma linha por rodada, com a lista de códigos.

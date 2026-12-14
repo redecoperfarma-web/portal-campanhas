@@ -57,6 +57,8 @@ Requer o `supabase/08-sorteio.sql` rodado uma vez.
 3. Para sortear: escolha **Tipo**, **Categoria**, **Quantidade** e o **prêmio** de cada posição > **Sortear agora**. Não gostou? **Sortear de novo**. Valeu? **Confirmar este resultado**. Repita para as outras categorias.
 4. No fim, **Encerrar rodada**: os ganhadores confirmados vão para *Meus prêmios* (e aparecem na aba Ganhadores) e os números não sorteados são apagados. Não dá para desfazer.
 5. Planilha subiu errada? Antes de confirmar qualquer resultado, use **Excluir rodada**.
+6. Cuidados (LGPD): o **Excel completo** traz o CPF de todo mundo — use só para conferência, não repasse por WhatsApp e apague depois do sorteio. **Encerre a rodada logo após o sorteio**: enquanto ela está aberta, o portal guarda CPF até de quem não tem cadastro. A imagem do resultado mostra só os 2 últimos dígitos do CPF.
+7. Todo sorteio (inclusive os refeitos com **Sortear de novo**) fica registrado no banco (tabela `sorteios_log`), para provar a lisura se alguém contestar. Por isso, use **Sortear de novo** só por motivo real (ex.: prêmio digitado errado) e anote o motivo.
 
 ### Loja esqueceu a senha
 No SQL Editor rode (troque a senha e os 14 números do CNPJ) e envie a nova senha à loja por WhatsApp:

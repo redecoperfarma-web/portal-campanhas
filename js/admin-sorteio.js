@@ -11,7 +11,7 @@ let ultimoSorteio = null;   // { tipo, categoria, ganhadores[] } — ainda não 
 const LOTE = 1000;
 const hojeLocal = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const milhar = n => Number(n).toLocaleString('pt-BR');
-const docDe = n => n.tipo === 'Equipes' ? mascararCpfMeio(n.cpf) : fmtCnpj(n.cnpj);
+const docDe = n => n.tipo === 'Equipes' ? mascararCpfPublico(n.cpf) : fmtCnpj(n.cnpj);
 const quemDe = n => n.tipo === 'Equipes' ? (n.nome || '—') : (n.razao_social || '—');
 const nomeArquivo = t => normalizarTexto(t).replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 
@@ -98,7 +98,7 @@ async function gerarRodada() {
   const progresso = t => { $('s-progresso').textContent = t; };
   progresso('Preparando…');
 
-  const { data: rodada, error: e1 } = await sb.from('rodadas').insert({ campanha, letra, arquivo_nome: sPrevia.arquivo }).select().single();
+  const { data: rodada, error: e1 } = await sb.from('rodadas').insert({ campanha, letra, arquivo_nome: sPrevia.arquivo, situacao: 'gravando' }).select().single();
   if (e1) {
     progresso(''); atualizarBotaoGerar();
     return aviso('erro', e1.code === '23505' ? `Já existe uma rodada aberta com a letra ${letra}. Encerre-a ou use outra letra.` : 'Não foi possível criar a rodada: ' + e1.message);
@@ -106,8 +106,10 @@ async function gerarRodada() {
 
   let numeros;
   try {
+    // não repetir números desta letra que ainda existem nem os que já foram premiados em rodadas passadas
     const usados = await lerTodos(() => sb.from('numeros_sorte').select('codigo').like('codigo', letra + '-%').order('codigo'));
-    numeros = gerarNumeros(sPrevia.participantes, letra, new Set(usados.map(u => u.codigo)));
+    const premiados = await lerTodos(() => sb.from('premios').select('numero_sorte').like('numero_sorte', letra + '-%').order('numero_sorte'));
+    numeros = gerarNumeros(sPrevia.participantes, letra, new Set([...usados.map(u => u.codigo), ...premiados.map(p => p.numero_sorte)]));
   } catch (err) {
     await sb.from('rodadas').delete().eq('id', rodada.id);
     progresso(''); atualizarBotaoGerar();
@@ -124,7 +126,13 @@ async function gerarRodada() {
       return abrirRodada(rodada.id);
     }
   }
+  const { error: e3 } = await sb.from('rodadas').update({ situacao: 'aberta' }).eq('id', rodada.id);
   progresso('');
+  if (e3) {
+    aviso('erro', 'Os números foram gravados, mas a rodada não foi liberada. Clique em Excluir rodada e tente de novo.');
+    await carregarRodadas();
+    return abrirRodada(rodada.id);
+  }
   aviso('ok', `${milhar(numeros.length)} números da sorte gerados para ${campanha} (letra ${letra}). Os participantes aprovados já podem vê-los em Minha área.`);
   $('s-arquivo').value = ''; sPrevia = null; $('s-previa').innerHTML = ''; atualizarBotaoGerar();
   await carregarRodadas();
@@ -133,14 +141,14 @@ async function gerarRodada() {
 
 // ------------------------------------------------------------ rodadas abertas
 async function carregarRodadas() {
-  const { data, error } = await sb.from('rodadas').select('*').eq('situacao', 'aberta').order('criado_em', { ascending: false });
+  const { data, error } = await sb.from('rodadas').select('*').in('situacao', ['gravando', 'aberta']).order('criado_em', { ascending: false });
   if (error) return aviso('erro', 'Erro ao carregar as rodadas: ' + error.message);
   if (!data.length) {
     $('s-rodadas').innerHTML = '<p class="vazio">Nenhuma rodada aberta.</p>';
     rodadaAtual = null; $('s-rodada').hidden = true; return;
   }
   $('s-rodadas').innerHTML = data.map(r => `<button type="button" class="s-rodada-item${rodadaAtual && rodadaAtual.id === r.id ? ' on' : ''}" data-id="${r.id}">
-      <b>${esc(r.campanha)}</b><span>Letra ${esc(r.letra)} · ${fmtData(r.criado_em)}${r.arquivo_nome ? ' · ' + esc(r.arquivo_nome) : ''}</span></button>`).join('');
+      <b>${esc(r.campanha)}${r.situacao === 'gravando' ? ' <em class="s-incompleta">Incompleta — exclua e gere de novo</em>' : ''}</b><span>Letra ${esc(r.letra)} · ${fmtData(r.criado_em)}${r.arquivo_nome ? ' · ' + esc(r.arquivo_nome) : ''}</span></button>`).join('');
   if (rodadaAtual && !data.some(r => r.id === rodadaAtual.id)) { rodadaAtual = null; $('s-rodada').hidden = true; }
 }
 
@@ -159,6 +167,12 @@ async function abrirRodada(id) {
   } catch (err) { return aviso('erro', 'Erro ao carregar os números: ' + err.message); }
   mostrarTotais();
   montarTipos();
+  const incompleta = r.situacao === 'gravando';
+  $('s-sortear').disabled = incompleta;
+  if (incompleta) {
+    $('s-encerrar').disabled = true;
+    $('s-encerrar-dica').textContent = 'Esta rodada ficou incompleta (a gravação dos números parou no meio). Exclua e gere de novo.';
+  }
 }
 
 function mostrarTotais() {
@@ -241,6 +255,13 @@ async function sortearAgora() {
   try { ganhadores = sortear(pool, qtd); } catch (err) { return aviso('erro', err.message); }
   const inicio = posicaoInicial();
   ganhadores = ganhadores.map((g, i) => ({ ...g, posicao: inicio + i, premio: premios[i] }));
+  ultimoSorteio = null;
+  // registra o sorteio ANTES de mostrar (fica guardado mesmo se for descartado com "Sortear de novo")
+  const { error: eLog } = await sb.from('sorteios_log').insert({
+    rodada_id: rodadaAtual.id, campanha: rodadaAtual.campanha, tipo: $('s-tipo').value, categoria: $('s-categoria').value,
+    concorrendo: pool.length, codigos: ganhadores.map(g => g.codigo),
+  });
+  if (eLog) return aviso('erro', 'Não foi possível registrar o sorteio, então ele não valeu. Tente de novo: ' + eLog.message);
   ultimoSorteio = { tipo: $('s-tipo').value, categoria: $('s-categoria').value, ganhadores };
   $('msg').className = 'msg';
 

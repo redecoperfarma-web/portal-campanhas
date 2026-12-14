@@ -86,7 +86,7 @@ O balconista vê os números ligados ao CPF dele, só das rodadas de Equipes. A 
 - Gravação em lotes de 1000 linhas. Se falhar no meio, a rodada fica para ser excluída e o portal avisa.
 - Sorteio: só concorrem os números da rodada daquele tipo e categoria que ainda não estão em `resultados_sorteio`. Embaralhamento Fisher–Yates com `crypto.getRandomValues`. Se pedirem mais ganhadores do que há números, o portal mostra um erro.
 - O Excel completo tem: Nº da sorte, Tipo, Categoria, Nome, CPF, Razão social, CNPJ.
-- A imagem é feita com `html-to-image` (CDN), usando as cores e a fonte do portal. O CPF aparece mascarado (`083.***.***-16`) e o CNPJ aparece inteiro.
+- A imagem é feita com `html-to-image` (CDN), usando as cores e a fonte do portal. O CPF aparece só com os 2 últimos dígitos (`***.***.***-16`, decidido na revisão de segurança) e o CNPJ aparece inteiro. Todo sorteio, inclusive os refeitos, fica em `sorteios_log`; a rodada nasce como `gravando` e só vira `aberta` depois de gravar todos os números.
 - Trocar o `?v=` de todos os `.html` ao mudar CSS ou JS. Rodar o SQL 08 antes do push. Depois do push, rodar o agente `verificador-portal-no-ar` e o `revisor-seguranca-supabase`, por causa do CPF e da LGPD.
 
 ## O que fica a critério de quem construir

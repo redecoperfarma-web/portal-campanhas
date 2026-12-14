@@ -137,8 +137,8 @@ test('inteiroSeguro fica dentro do intervalo', () => {
   }
 });
 
-test('mascararCpfMeio', () => {
-  assert.equal(s.mascararCpfMeio('08368815916'), '083.***.***-16');
+test('mascararCpfPublico mostra só os 2 últimos dígitos', () => {
+  assert.equal(s.mascararCpfPublico('08368815916'), '***.***.***-16');
 });
 
 test('linhas de Excel têm as colunas combinadas', () => {
@@ -150,4 +150,11 @@ test('linhas de Excel têm as colunas combinadas', () => {
   assert.deepEqual(Object.keys(linha), ['Posição', 'Nome', 'Razão social', 'CPF', 'CNPJ', 'Categoria', 'Nº da sorte', 'Prêmio']);
   assert.equal(linha['Prêmio'], 'R$ 200,00');
   assert.equal(linha.CNPJ, '08.971.973/0001-80');
+});
+
+test('processarCupons recusa CUPONS que não é número inteiro', () => {
+  const ok = { CNPJ: '08.971.973/0001-80', CATEGORIA: 'G', CUPONS: 1 };
+  const r = s.processarCupons([{ ...ok, CUPONS: 2.5 }, { ...ok, CUPONS: '1,5' }, { ...ok, CUPONS: -3 }, { ...ok, CUPONS: 'dez' }, { ...ok, CUPONS: '1.200' }, { ...ok, CUPONS: ' 7 ' }], 'Lojas');
+  assert.deepEqual(r.erros.map(e => [e.linha, e.motivo]), [[2, 'CUPONS inválido'], [3, 'CUPONS inválido'], [4, 'CUPONS inválido'], [5, 'CUPONS inválido']]);
+  assert.deepEqual(r.participantes.map(p => p.cupons), [1200, 7]);
 });
