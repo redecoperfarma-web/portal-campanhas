@@ -7,16 +7,18 @@ cadastro.html       cadastro (abas: balconista / loja)
 entrar.html         login (balconista por e-mail, loja por CNPJ)
 nova-senha.html     tela aberta pelo link de "esqueci minha senha"
 area.html           área do participante (situação + Meus prêmios)
-admin.html          painel do administrador (Cadastros / Ganhadores)
+admin.html          painel do administrador (Cadastros / Ganhadores / Campanhas / Sorteio)
 css/style.css       visual
 js/campanhas.js     busca no banco as campanhas da vitrine
 js/main.js          animações da página inicial
 js/config.js        endereço e chave pública do Supabase
 js/util.js          validação de CPF/CNPJ, formatos, valores
 js/planilha.js      leitura da lista de ganhadores
+js/sorteio.js       números da sorte e sorteio (regras)
+js/admin-sorteio.js aba Sorteio do painel
 js/auth.js          conexão com o Supabase
 js/admin.js         funcionamento do painel
-supabase/01-base.sql … 04-campanhas.sql          banco de dados (rodar nessa ordem, uma vez)
+supabase/01-base.sql … 08-sorteio.sql            banco de dados (rodar nessa ordem, uma vez)
 tests/              testes automáticos (rodar com: npm test)
 ```
 
@@ -47,6 +49,14 @@ Se aparecer **⚠ Nome diferente do ganhador**, alguém pode ter se cadastrado c
 3. Confira a prévia. Linhas com problema aparecem em vermelho e **não** são salvas.
 4. Clique **Salvar**. Errou? Em *Envios já feitos*, clique **Apagar envio** e suba de novo.
 5. **Não guarde planilhas de ganhadores dentro da pasta do projeto** (o código fica público no GitHub).
+
+### Fazer um sorteio no painel (aba Sorteio)
+Requer o `supabase/08-sorteio.sql` rodado uma vez.
+1. Painel > **Sorteio** > escolha a **Campanha**, confira a **Letra** (ex.: `P` → números `P-482913`) e escolha a planilha de cupons (abas **CNPJ** e **COLABORADOR**).
+2. Confira a prévia e clique **Gerar números da sorte**. Na hora, cada balconista e cada loja aprovados já veem os seus números em *Minha área* (quem se cadastrar depois também vê).
+3. Para sortear: escolha **Tipo**, **Categoria**, **Quantidade** e o **prêmio** de cada posição > **Sortear agora**. Não gostou? **Sortear de novo**. Valeu? **Confirmar este resultado**. Repita para as outras categorias.
+4. No fim, **Encerrar rodada**: os ganhadores confirmados vão para *Meus prêmios* (e aparecem na aba Ganhadores) e os números não sorteados são apagados. Não dá para desfazer.
+5. Planilha subiu errada? Antes de confirmar qualquer resultado, use **Excluir rodada**.
 
 ### Loja esqueceu a senha
 No SQL Editor rode (troque a senha e os 14 números do CNPJ) e envie a nova senha à loja por WhatsApp:
