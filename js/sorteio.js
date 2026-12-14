@@ -92,6 +92,61 @@ function resumo(participantes) {
   return r;
 }
 
+// ------------------------------------------------------------ números e sorteio
+// Inteiro em [0, max) com o gerador seguro do navegador/Node (sem viés: descarta o resto)
+function inteiroSeguro(max) {
+  const limite = Math.floor(0x100000000 / max) * max;
+  const buf = new Uint32Array(1);
+  do { globalThis.crypto.getRandomValues(buf); } while (buf[0] >= limite);
+  return buf[0] % max;
+}
+
+const LIMITE_POR_LETRA = 900000;
+
+// Um número da sorte por cupom: "P-482913", sem repetir os já usados com a mesma letra
+function gerarNumeros(participantes, letra, usados, aleatorio = inteiroSeguro) {
+  const total = participantes.reduce((s, p) => s + p.cupons, 0);
+  if (total + usados.size > LIMITE_POR_LETRA)
+    throw new Error(`Cupons demais para a letra ${letra}: o limite é 900.000 números.`);
+  const ja = new Set(usados), saida = [];
+  for (const p of participantes) {
+    for (let i = 0; i < p.cupons; i++) {
+      let codigo;
+      do { codigo = `${letra}-${100000 + aleatorio(LIMITE_POR_LETRA)}`; } while (ja.has(codigo));
+      ja.add(codigo);
+      saida.push({ tipo: p.tipo, codigo, cpf: p.cpf, cnpj: p.cnpj, nome: p.nome, razao_social: p.razao_social,
+                   categoria: p.categoria, cupons: p.cupons });
+    }
+  }
+  return saida;
+}
+
+// Sorteia qtd números do pool (cada cupom concorre sozinho; a mesma pessoa pode ganhar mais de uma vez)
+function sortear(pool, qtd, aleatorio = inteiroSeguro) {
+  if (!(qtd >= 1) || qtd > pool.length) throw new Error(`Há só ${pool.length} números para sortear.`);
+  const a = pool.slice();
+  for (let i = 0; i < qtd; i++) {                       // Fisher–Yates parcial
+    const j = i + aleatorio(a.length - i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, qtd).map((n, i) => ({ ...n, posicao: i + 1 }));
+}
+
+// "08368815916" -> "083.***.***-16"
+const mascararCpfMeio = cpf => `${cpf.slice(0, 3)}.***.***-${cpf.slice(9)}`;
+
+const linhasExcelCompleto = numeros => numeros.map(n => ({
+  'Nº da sorte': n.codigo, 'Tipo': n.tipo, 'Categoria': n.categoria, 'Nome': n.nome || '',
+  'CPF': n.cpf ? US.fmtCpf(n.cpf) : '', 'Razão social': n.razao_social || '', 'CNPJ': US.fmtCnpj(n.cnpj),
+}));
+
+const linhasExcelGanhadores = ganhadores => ganhadores.map(g => ({
+  'Posição': g.posicao, 'Nome': g.nome || '', 'Razão social': g.razao_social || '',
+  'CPF': g.cpf ? US.fmtCpf(g.cpf) : '', 'CNPJ': US.fmtCnpj(g.cnpj), 'Categoria': g.categoria,
+  'Nº da sorte': g.codigo, 'Prêmio': g.premio || '',
+}));
+
 if (typeof module !== 'undefined') module.exports = {
   lerAbas, classificarAbas, processarCupons, sugerirLetra, letraValida, resumo,
+  inteiroSeguro, gerarNumeros, sortear, mascararCpfMeio, linhasExcelCompleto, linhasExcelGanhadores,
 };
