@@ -56,7 +56,7 @@ Requer o `supabase/08-sorteio.sql` rodado uma vez.
 2. Confira a prévia e clique **Gerar números da sorte**. Na hora, cada balconista e cada loja aprovados já veem os seus números em *Minha área* (quem se cadastrar depois também vê).
 3. Para sortear: escolha **Tipo**, **Categoria**, **Quantidade** e o **prêmio** de cada posição > **Sortear agora**. Não gostou? **Sortear de novo**. Valeu? **Confirmar este resultado**. Repita para as outras categorias.
 4. No fim, **Encerrar rodada**: os ganhadores confirmados vão para *Meus prêmios* (e aparecem na aba Ganhadores) e os números não sorteados são apagados. Não dá para desfazer.
-5. Planilha subiu errada? Antes de confirmar qualquer resultado, use **Excluir rodada**.
+5. Planilha subiu errada? Em *Rodadas abertas*, clique **Excluir planilha** (ao lado da rodada). Isso apaga os números gerados e os ganhadores ainda não publicados; depois é só subir a planilha certa. Não mexe em rodadas já encerradas.
 6. Cuidados (LGPD): o **Excel completo** traz o CPF de todo mundo — use só para conferência, não repasse por WhatsApp e apague depois do sorteio. **Encerre a rodada logo após o sorteio**: enquanto ela está aberta, o portal guarda CPF até de quem não tem cadastro. A imagem do resultado mostra só os 2 últimos dígitos do CPF.
 7. Todo sorteio (inclusive os refeitos com **Sortear de novo**) fica registrado no banco (tabela `sorteios_log`), para provar a lisura se alguém contestar. Por isso, use **Sortear de novo** só por motivo real (ex.: prêmio digitado errado) e anote o motivo.
 

@@ -601,8 +601,11 @@ tr.k-editando td { background: #fff8db; }
 .s-progresso { margin-top: 10px; font-weight: 700; color: var(--azul); min-height: 1.4em; }
 .s-rodadas { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 8px; }
 .s-rodadas .vazio { color: var(--suave); }
-.s-rodada-item { display: grid; text-align: left; gap: 2px; padding: 12px 18px; border-radius: 16px; border: 1.5px solid #cfdeed; background: #fff; font: inherit; cursor: pointer; transition: .2s; }
+.s-rodada-item { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; border-radius: 16px; border: 1.5px solid #cfdeed; background: #fff; transition: .2s; }
+.s-abrir { display: grid; text-align: left; gap: 2px; padding: 6px 12px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .s-rodada-item span { font-size: .78rem; color: var(--suave); }
+.s-rodada-item .mini { margin-left: 0; white-space: nowrap; }
+.s-rodada-item.on .mini { background: #fff; }
 .s-rodada-item:hover, .s-rodada-item.on { border-color: var(--navy); box-shadow: 0 8px 20px -12px rgba(6,35,74,.5); }
 .s-rodada-item.on { background: var(--navy); color: #fff; }
 .s-rodada-item.on span { color: #c9d8ea; }

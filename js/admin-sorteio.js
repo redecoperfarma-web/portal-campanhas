@@ -32,9 +32,13 @@ async function iniciarSorteio() {
   $('s-letra').addEventListener('input', () => { $('s-letra').value = $('s-letra').value.toUpperCase().replace(/[^A-Z]/g, ''); atualizarBotaoGerar(); });
   $('s-arquivo').addEventListener('change', escolherPlanilhaCupons);
   $('s-gerar').addEventListener('click', gerarRodada);
-  $('s-rodadas').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) abrirRodada(b.dataset.id); });
+  $('s-rodadas').addEventListener('click', e => {
+    const x = e.target.closest('button[data-excluir]');
+    if (x) return excluirRodada(x.dataset.excluir, x.dataset.nome);
+    const b = e.target.closest('button[data-id]'); if (b) abrirRodada(b.dataset.id);
+  });
   $('s-excel-completo').addEventListener('click', baixarExcelCompleto);
-  $('s-excluir').addEventListener('click', excluirRodada);
+  $('s-excluir').addEventListener('click', () => { if (rodadaAtual) excluirRodada(rodadaAtual.id, `${rodadaAtual.campanha} (letra ${rodadaAtual.letra})`); });
   $('s-tipo').addEventListener('change', () => { montarCategorias(); atualizarConcorrendo(); });
   $('s-categoria').addEventListener('change', () => { montarPremios(); atualizarConcorrendo(); });
   $('s-qtd').addEventListener('input', montarPremios);
@@ -121,7 +125,7 @@ async function gerarRodada() {
     const { error } = await sb.from('numeros_sorte').insert(numeros.slice(i, i + LOTE).map(n => ({ ...n, rodada_id: rodada.id })));
     if (error) {
       progresso('');
-      aviso('erro', `A gravação parou no meio (${milhar(i)} de ${milhar(numeros.length)} gravados). Clique em Excluir rodada e tente de novo.`);
+      aviso('erro', `A gravação parou no meio (${milhar(i)} de ${milhar(numeros.length)} gravados). Clique em Excluir planilha e tente de novo.`);
       await carregarRodadas();
       return abrirRodada(rodada.id);
     }
@@ -129,7 +133,7 @@ async function gerarRodada() {
   const { error: e3 } = await sb.from('rodadas').update({ situacao: 'aberta' }).eq('id', rodada.id);
   progresso('');
   if (e3) {
-    aviso('erro', 'Os números foram gravados, mas a rodada não foi liberada. Clique em Excluir rodada e tente de novo.');
+    aviso('erro', 'Os números foram gravados, mas a rodada não foi liberada. Clique em Excluir planilha e tente de novo.');
     await carregarRodadas();
     return abrirRodada(rodada.id);
   }
@@ -147,8 +151,11 @@ async function carregarRodadas() {
     $('s-rodadas').innerHTML = '<p class="vazio">Nenhuma rodada aberta.</p>';
     rodadaAtual = null; $('s-rodada').hidden = true; return;
   }
-  $('s-rodadas').innerHTML = data.map(r => `<button type="button" class="s-rodada-item${rodadaAtual && rodadaAtual.id === r.id ? ' on' : ''}" data-id="${r.id}">
-      <b>${esc(r.campanha)}${r.situacao === 'gravando' ? ' <em class="s-incompleta">Incompleta — exclua e gere de novo</em>' : ''}</b><span>Letra ${esc(r.letra)} · ${fmtData(r.criado_em)}${r.arquivo_nome ? ' · ' + esc(r.arquivo_nome) : ''}</span></button>`).join('');
+  $('s-rodadas').innerHTML = data.map(r => `<div class="s-rodada-item${rodadaAtual && rodadaAtual.id === r.id ? ' on' : ''}" data-rodada="${r.id}">
+      <button type="button" class="s-abrir" data-id="${r.id}">
+        <b>${esc(r.campanha)}${r.situacao === 'gravando' ? ' <em class="s-incompleta">Incompleta — exclua e gere de novo</em>' : ''}</b><span>Letra ${esc(r.letra)} · ${fmtData(r.criado_em)}${r.arquivo_nome ? ' · ' + esc(r.arquivo_nome) : ''}</span></button>
+      <button type="button" class="mini perigo" data-excluir="${r.id}" data-nome="${esc(r.campanha)} (letra ${esc(r.letra)})" title="Apaga a planilha enviada e todos os números gerados">Excluir planilha</button>
+    </div>`).join('');
   if (rodadaAtual && !data.some(r => r.id === rodadaAtual.id)) { rodadaAtual = null; $('s-rodada').hidden = true; }
 }
 
@@ -156,7 +163,7 @@ async function abrirRodada(id) {
   const { data: r, error } = await sb.from('rodadas').select('*').eq('id', id).single();
   if (error) return aviso('erro', 'Erro ao abrir a rodada: ' + error.message);
   rodadaAtual = r; ultimoSorteio = null; $('s-resultado').innerHTML = '';
-  document.querySelectorAll('.s-rodada-item').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  document.querySelectorAll('.s-rodada-item').forEach(b => b.classList.toggle('on', b.dataset.rodada === id));
   $('s-rodada').hidden = false;
   $('s-titulo').textContent = `${r.campanha} · letra ${r.letra}`;
   $('s-sub').textContent = 'Carregando números…';
@@ -198,14 +205,20 @@ function baixarExcelCompleto() {
   XLSX.writeFile(wb, `numeros-${nomeArquivo(rodadaAtual.campanha)}-${rodadaAtual.letra}.xlsx`);
 }
 
-async function excluirRodada() {
-  if (!rodadaAtual) return;
-  if (confirmados.length) return aviso('erro', 'Já há ganhadores confirmados nesta rodada; use Encerrar rodada.');
-  if (!confirm(`Excluir a rodada ${rodadaAtual.campanha} (letra ${rodadaAtual.letra}) e todos os ${milhar(numerosRodada.length)} números? Os participantes deixam de vê-los.`)) return;
-  const { error } = await sb.from('rodadas').delete().eq('id', rodadaAtual.id);
+// Apaga a planilha enviada (a rodada): todos os números da sorte e os ganhadores ainda não publicados.
+// Serve para quando subiu a planilha errada. O que já foi publicado com "Encerrar rodada" não é afetado.
+async function excluirRodada(id, nome) {
+  const contar = tabela => sb.from(tabela).select('id', { count: 'exact', head: true }).eq('rodada_id', id);
+  const [{ count: nNumeros, error: e1 }, { count: nGanhadores, error: e2 }] = await Promise.all([contar('numeros_sorte'), contar('resultados_sorteio')]);
+  if (e1 || e2) return aviso('erro', 'Não foi possível conferir a rodada: ' + (e1 || e2).message);
+  const texto = `Excluir a planilha ${nome} e os ${milhar(nNumeros || 0)} números da sorte gerados?`
+    + (nGanhadores ? `\n\nAtenção: os ${nGanhadores} ganhador(es) já confirmados também serão descartados (nada foi publicado ainda; os sorteios feitos continuam no registro).` : '')
+    + '\n\nOs participantes deixam de ver esses números. Depois você pode subir a planilha certa. Isso não pode ser desfeito.';
+  if (!confirm(texto)) return;
+  const { error } = await sb.from('rodadas').delete().eq('id', id);
   if (error) return aviso('erro', 'Não foi possível excluir: ' + error.message);
-  aviso('ok', 'Rodada excluída.');
-  rodadaAtual = null; $('s-rodada').hidden = true;
+  aviso('ok', 'Planilha excluída. Agora você pode subir a planilha certa.');
+  if (rodadaAtual && rodadaAtual.id === id) { rodadaAtual = null; numerosRodada = []; confirmados = []; ultimoSorteio = null; $('s-rodada').hidden = true; }
   carregarRodadas();
 }
 
