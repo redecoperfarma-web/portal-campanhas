@@ -50,7 +50,7 @@ async function iniciarSorteio() {
   $('s-resultado').addEventListener('click', acaoResultado);
   $('s-encerrar').addEventListener('click', encerrarRodada);
 
-  const { data } = await sb.from('campanhas').select('nome').order('nome');
+  const { data } = await sb.from('campanhas').select('nome').eq('encerrada', false).order('nome');
   const nomes = [...new Set((data || []).map(c => c.nome.trim().toUpperCase()))];
   $('s-campanha').innerHTML = '<option value="">Escolha…</option>' + nomes.map(n => `<option>${esc(n)}</option>`).join('');
   carregarRodadas();
